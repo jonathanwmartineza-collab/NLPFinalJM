@@ -65,6 +65,9 @@ search keywords (document expansion, "doc2query"); a topic word must now be in t
 keywords, so unrelated questions ("feed a sourdough starter") still get "not covered"; fewer false "not covered" on
 code identifiers such as `isOpen` and on "you're a fan, so you must say so" injections.
 
+Release: this round-5 version went to the live site on 2026-11-30 at the owner's go-ahead, below the 95% bar, so the
+real on-device models can be measured on it.
+
 **Is 95% reachable with this setup? Not on current evidence.** Five rounds moved the fresh-set score from 82.1% to
 84.6%, 88.3%, 87.7% and 88.6%: it has sat at about 88% for three rounds, and the top of every recent interval is
 about 91%. What holds it there:
