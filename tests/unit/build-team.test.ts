@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { BUDGET } from '../../web/src/ai/models';
-import { system, WEB_RULES, EXPERT_TASK, SYNTH_TASK } from '../../web/src/ai/prompts';
+import { system, groundedSystem, WEB_RULES, EXPERT_TASK, SYNTH_TASK } from '../../web/src/ai/prompts';
 
 const team = JSON.parse(fs.readFileSync('web/public/team.json', 'utf8'));
 const lite = JSON.parse(fs.readFileSync('web/src/ai/_generated/agents.json', 'utf8'));
@@ -25,6 +25,8 @@ describe('team build output', () => {
       expect(a.prompt, slug).toMatch(/^You are \w+/);
       expect(a.prompt, slug).not.toMatch(/Agent tool|Skill tool|\.claude\/|@agent-/);
       for (const task of ['', EXPERT_TASK, SYNTH_TASK]) expect(system(slug, task).length, slug).toBeLessThanOrEqual(BUDGET.systemChars);
+      // The grounded head ends with "Sources:", so no cap may cut it before the numbered sources start.
+      for (const task of ['', EXPERT_TASK]) expect(groundedSystem(slug, '', task).length, slug).toBeLessThanOrEqual(BUDGET.systemChars);
     }
   });
   it('gives the on-device model whole principles: no line cut off mid-sentence, no Claude Code tool instructions', () => {

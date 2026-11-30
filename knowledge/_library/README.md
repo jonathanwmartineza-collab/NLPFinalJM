@@ -31,10 +31,17 @@ passage, shown with every answer) and, for share-alike, that adapted text keeps 
 License allows copies with attribution to W3C. MIT, Apache-2.0, MPL-2.0 and the PostgreSQL License allow reuse
 with their notices, which are named here. 18F Methods and Digital.gov are in the public domain (CC0 1.0).
 
-Everyday words: english-common.txt lists everyday English words: the 5,000 most frequent (alphabetic, three letters
-or more) in wordfreq 3.1.1, minus words this knowledge base uses over 4x more than English does ("button", "token").
+Everyday words: english-common.txt lists everyday English words: the 20,000 most frequent (alphabetic, three letters
+or more) in wordfreq 3.1.1, minus words this knowledge base uses over 4x more than English does ("button", "token");
+its "# core:" line counts the ones from the top 5,000, which never name a question's topic.
 wordfreq's word list data is CC BY-SA 4.0, so this list stays CC BY-SA 4.0. It is made by scripts/everyday-words.py
 and never cited in answers; the chat uses it only to tell everyday words ("boss", "Friday") from a question's topic.
+
+Search keywords: search-keywords.json maps each note passage (first 12 hex digits of the SHA-1 of its text, see
+passageKey in scripts/kb.mjs) to other words people use for what it says ("surname ending" for LIKE '%bar'). They
+were written for retrieval only: search matches them, the model and the visitor never see them, and they add no
+facts. As text derived from the passages, the file keeps the strictest licence among them (CC BY-SA 4.0), with the
+passages' own attribution.
 
 Not used:
 - Python Packaging User Guide (pypa/packaging.python.org): no licence file in the repository, so reuse of its text is not confirmed.

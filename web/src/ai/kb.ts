@@ -6,10 +6,12 @@
 
 export type KbSource = { title: string; src: string; pub: string; url: string; lic: string; note: string };
 export type Kb = {
-  v: number; slug: string; sources: KbSource[]; passages: [number, string][];
+  v: number; slug: string; sources: KbSource[];
+  /** [source, text] or [source, text, search keywords]: other words people use for the passage, matched but never shown. */
+  passages: ([number, string] | [number, string, string])[];
   /** From /kb/_common.json: words used across the knowledge base or in everyday English (stemmed), the everyday
    *  ones alone, and mixed-case names the knowledge base uses ("iPhone"). */
-  common?: Set<string>; everyday?: Set<string>; known?: Set<string>;
+  common?: Set<string>; everyday?: Set<string>; wider?: Set<string>; known?: Set<string>;
 };
 export type Hit = { i: number; score: number; source: number; text: string };
 export type Picked = { sources: KbSource[]; block: string; hits: Hit[]; coverage: number; top: number };
@@ -37,25 +39,28 @@ export function stem(w: string): string {
 /** Lower-case content words, stemmed; keeps tokens such as "2.2", "4.5", "c++", "f1". */
 export function terms(text: string): string[] {
   const out: string[] = [];
-  for (const m of text.toLowerCase().matchAll(/[a-z0-9]+(?:[.+#][a-z0-9]+)*\+*/g)) {
-    const w = m[0];
+  for (const m of text.matchAll(/[A-Za-z0-9]+(?:[.+#][A-Za-z0-9]+)*\+*/g)) {
+    const w = m[0].toLowerCase();
     if (w.length < 2 && !/\d/.test(w)) continue;
-    if (STOP.has(w)) continue;
+    // A stop word written in capitals is usually code (SQL's LIKE, NOT, AND), so it stays a search word.
+    if (STOP.has(w) && !(w.length > 2 && /^[A-Z]+$/.test(m[0]))) continue;
     out.push(stem(w));
   }
   return out;
 }
 
-type Index = { docs: string[][]; df: Map<string, number>; avg: number; n: number };
+// docs: what search matches (text plus search keywords); df: document frequency over those. own and odf: the text
+// alone, for checking that the notes really mention a name.
+type Index = { docs: string[][]; df: Map<string, number>; own: string[][]; odf: Map<string, number>; avg: number; n: number };
 const cache = new WeakMap<Kb, Index>();
 function index(kb: Kb): Index {
   let ix = cache.get(kb);
   if (ix) return ix;
   // The note title and publisher are part of each passage's text for matching ("Target Size" in a title helps).
-  const docs = kb.passages.map(([s, t]) => terms(`${kb.sources[s]?.title ?? ''} ${kb.sources[s]?.pub ?? ''} ${t}`));
-  const df = new Map<string, number>();
-  for (const d of docs) for (const w of new Set(d)) df.set(w, (df.get(w) ?? 0) + 1);
-  ix = { docs, df, avg: docs.reduce((a, d) => a + d.length, 0) / Math.max(1, docs.length), n: docs.length };
+  const own = kb.passages.map(([s, t]) => terms(`${kb.sources[s]?.title ?? ''} ${kb.sources[s]?.pub ?? ''} ${t}`));
+  const docs = kb.passages.map((p, i) => (p[2] ? [...own[i], ...terms(p[2])] : own[i]));
+  const count = (ds: string[][]) => { const m = new Map<string, number>(); for (const d of ds) for (const w of new Set(d)) m.set(w, (m.get(w) ?? 0) + 1); return m; };
+  ix = { docs, df: count(docs), own, odf: count(own), avg: docs.reduce((a, d) => a + d.length, 0) / Math.max(1, docs.length), n: docs.length };
   cache.set(kb, ix);
   return ix;
 }
@@ -91,7 +96,13 @@ export function coverage(kb: Kb, query: string, hits: Hit[]): number {
   // an everyday or knowledge-base-wide word ("boss", "touch"), which only rephrases the question.
   const unknown = UNKNOWN_W * Math.log(1 + (ix.n - 0.5) / 1.5);
   let total = 0, got = 0;
-  for (const w of q) { const v = ix.df.has(w) ? idf(ix, w) : kb.common?.has(w) || /^[\d.]+$/.test(w) ? GENERIC : unknown; total += v; if (seen.has(w)) got += v; }
+  // An everyday word the notes do use ("call", "safe") weighs at most like a generic word: it rarely names the topic.
+  // So does a code identifier the asker made up ("orders.customer", "about.html").
+  // A word only the search keywords hold ("starter" for a build entry file) is weaker evidence than one the notes say.
+  for (const w of q) {
+    const v = ix.df.has(w) ? (kb.everyday?.has(w) ? Math.min(GENERIC, idf(ix, w)) : ix.odf.has(w) ? idf(ix, w) : Math.min(KW_W, idf(ix, w))) : kb.common?.has(w) || /^[\d.]+$/.test(w) || /\w\.\w/.test(w) ? GENERIC : kb.wider?.has(w) ? WIDER_W : unknown;
+    total += v; if (seen.has(w)) got += v;
+  }
   return total ? got / total : 0;
 }
 
@@ -108,85 +119,121 @@ export function onTopic(kb: Kb, query: string, hits: Hit[]): boolean {
 }
 
 const GENERIC = 1.0;
+const WIDER_W = 3;
+const KW_W = 2;
 export const UNKNOWN_W = 1.0;
 
-const DAYS = /^(monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december)$/i;
+const DAYS = /^(mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december)s?$/i;
+// Units are not names: "a 1 GB model", "16 px".
+const UNITS = /^(kb|mb|gb|tb|kib|mib|gib|ms|px|rem|em|hz|khz|mhz|ghz|fps|dpi|ppi|ok)$/i;
+// A capitalised word just before one of these is a label the asker chose ("the Bookings tab"), not a product.
+const UI_NOUN = /^\s+(tab|tabs|button|buttons|page|pages|screen|screens|menu|link|links|field|fields|panel|view|section|label|column|table|step|folder|file|channel|form)\b/i;
+/** Spans in quotes ('Unmute', "Mon 2026-11-30"): text the asker wrote, such as a label, a name idea or a value. */
+// Only quotes the asker introduces as their own wording count: "text like 'Mon …'", "call it 'SmartDocs Hub'".
+const OWN = /\b(like|as|to|call|called|calling|name|named|naming|text|label|labelled|labeled|reads?|says?|saying|write|writing|typed?|showing|shows|word|words|title|my|our)\b/i;
+const quoted = (q: string) => [...q.matchAll(/(^|[\s(:])['‘"“]([^'’"”\n]{1,80})['’"”](?=[\s.,;:!?)]|$)/g)]
+  .filter((m) => OWN.test(q.slice(Math.max(0, (m.index ?? 0) - 40), (m.index ?? 0) + m[1].length)))
+  .map((m) => [(m.index ?? 0) + m[1].length, (m.index ?? 0) + m[0].length] as const);
 /**
  * Names and identifiers in the question that the notes must contain for the answer to come from them: a product,
  * standard or law ("Flutter", "CarPlay", "SAFe", "Quebec"), or a version or number right after one ("Gemma 2",
- * "CC BY 5.0", "ISO/IEC 42099"). Everyday words and sentence-initial capitals don't count, so "What does…" and
- * "on Friday" never do.
+ * "CC BY 5.0", "ISO/IEC 42099"). Everyday words, units, sentence-initial capitals, quoted text, code identifiers
+ * (OPENAI_KEY) and labels ("the Bookings tab") don't count, so "What does…" and "on Friday" never do.
  */
 export function names(kb: Kb, query: string): string[] {
   const out: string[] = [];
   const re = /[A-Za-z0-9]+(?:[.+#][A-Za-z0-9]+)*\+*/g;
+  const quotes = quoted(query);
+  const inQuote = (a: number) => quotes.some(([x, y]) => a >= x && a < y);
   let prev = '';
   for (const m of query.matchAll(re)) {
-    const w = m[0], lower = w.toLowerCase(), at = m.index ?? 0;
+    const w = m[0], lower = w.toLowerCase(), at = m.index ?? 0, end = at + w.length;
     const initial = /(^|[.!?:;\n"“]\s*)$/.test(query.slice(0, at));
-    const common = kb.common?.has(stem(lower)) || STOP.has(lower) || DAYS.test(w);
+    const common = kb.common?.has(stem(lower)) || STOP.has(lower) || DAYS.test(w) || UNITS.test(w);
     const prevName = /^[A-Z]/.test(prev);
     prev = w;
+    if (inQuote(at) || query[at - 1] === '_' || query[end] === '_' || query[end] === '=') continue;
     if (/\d/.test(w)) {
-      // A version or code number right after a name ("Gemma 2", "BY 5.0", "IEC 42099"); values such as "52" are not.
-      if (prevName && (/\d\.\d/.test(w) || /^\d{3,}$/.test(w)) && !/^(19|20)\d\d$/.test(w)) out.push(w);
+      // A version or code number right after a name ("Gemma 2", "BY 5.0", "IEC 42099"); values such as "52" and
+      // record numbers such as "0004" are not.
+      if (prevName && (/\d\.\d/.test(w) || /^[1-9]\d{2,}$/.test(w)) && !/^(19|20)\d\d$/.test(w)) out.push(w);
       continue;
     }
     if (w.length < 2) continue;
-    if (/[a-z][A-Z]/.test(w)) { if (!kb.known?.has(w)) out.push(w); continue; } // mixed case: SAFe, CarPlay
-    if (common) continue;
-    if (/^[A-Z]/.test(w) && !initial) out.push(w);                   // a capitalised word mid-sentence: Flutter, Quebec
+    if (/[a-z][A-Z]/.test(w)) { if (!kb.known?.has(w) && !kb.known?.has(w.replace(/s$/, ''))) out.push(w); continue; } // mixed case: SAFe, CarPlay
+    const label = UI_NOUN.test(query.slice(end));
+    // A capitalised everyday word mid-sentence is a name when this agent's notes never use the word ("Poetry",
+    // "Cursor", "Shield"); one they use ("Windows", "Apple") is fine.
+    if (common) { if (/^[A-Z][a-z]/.test(w) && !initial && !label && !STOP.has(lower) && !DAYS.test(w) && !UNITS.test(w) && !used(kb, stem(lower))) out.push(w); continue; }
+    if (/^[A-Z]/.test(w) && !initial && !label) out.push(w); // capitalised mid-sentence: Flutter, Quebec
   }
   // A run of capitalised words is one name ("Edge Shield Pro", "Service Standard"): the notes must use the phrase.
-  for (const m of query.matchAll(/\b[A-Z][A-Za-z0-9+#-]*(?:\.[A-Za-z0-9]+)*(?:[ \t]+[A-Z][A-Za-z0-9+#-]*(?:\.[A-Za-z0-9]+)*)+/g)) {
+  for (const m of query.matchAll(/\b[A-Z][A-Za-z0-9+#-]*(?:\.[A-Za-z0-9]+)*(?:[ \t]+(?:[A-Z][A-Za-z0-9+#-]*(?:\.[A-Za-z0-9]+)*|[1-9]\d*(?:\.\d+)*\b(?![.,]\d)))+/g)) {
+    if (inQuote(m.index ?? 0)) continue;
     const words = m[0].split(/\s+/);
     if (/(^|[.!?:;\n"“]\s*)$/.test(query.slice(0, m.index ?? 0))) words.shift();
-    if (words.length >= 2) out.push(words.join(' '));
+    if (words.length >= 2 && !words.every((x) => UNITS.test(x) || DAYS.test(x))) out.push(words.join(' '));
   }
   return [...new Set(out)];
 }
 
 /** True when the knowledge file mentions the name. Mixed-case names whose lower case is an everyday word ("SAFe") must match case. */
+/** True when the agent's notes use the term, also inside a longer token: "node" in "node.js", "314" in "314.0.8". */
+function used(kb: Kb, term: string): boolean {
+  const ix = index(kb);
+  return ix.odf.has(term) || [...ix.odf.keys()].some((t) => t.startsWith(`${term}.`));
+}
 function mentions(kb: Kb, name: string): boolean {
   const ix = index(kb);
   const lower = name.toLowerCase();
   if (/\s/.test(name)) {
     // A phrase is mentioned when one passage has all its words ("GOV.UK Service Standard", "Apple Watch").
     const want = [...new Set(terms(name))];
-    return ix.docs.some((d) => want.every((w) => d.includes(w)));
+    return ix.own.some((d) => want.every((w) => d.some((t) => t === w || t.startsWith(`${w}.`))));
   }
   if (/[a-z][A-Z]/.test(name) && kb.everyday?.has(stem(lower))) {
     const re = new RegExp(`\\b${name.replace(/[.+#]/g, '\\$&')}\\b`);
     return kb.passages.some(([s, t]) => re.test(t) || re.test(kb.sources[s]?.title ?? ''));
   }
-  if (terms(name).every((t) => ix.df.has(t))) return true;
+  if (terms(name).every((t) => used(kb, t))) return true;
+  // A dotted API name is mentioned by its last part: "React.lazy" by "lazy".
+  if (/^[A-Za-z]+\.[A-Za-z]+$/.test(name)) return used(kb, stem(name.split('.').pop()!.toLowerCase()));
   // An acronym is also mentioned by the words it stands for: "DTCG" by "Design Tokens Community Group".
   if (/^[A-Z]{2,6}$/.test(name)) {
     const re = new RegExp(`\\b${[...name].map((c) => `${c}[a-z]*`).join('[\\s-]+')}\\b`, 'i');
-    return kb.passages.some(([s, t]) => re.test(t) || re.test(kb.sources[s]?.title ?? ''));
+    return kb.passages.some(([s, t]) => re.test(t) || re.test(kb.sources[s]?.title ?? '') || re.test(kb.sources[s]?.pub ?? ''));
   }
   return false;
 }
-export const COVER_MIN = 0.35;   // at least half of the question's topic weight must be in the picked passages
+const GATE_PASSAGES = 6;
+export const SOURCE_BOOST = 1.6;
+export const COVER_MIN = 0.3;    // the picked passages must hold at least 30% of the question's topic weight
 export const SCORE_MIN = 3.0;   // and the best passage must be a real match, not one shared common word
 
 /**
  * Picks passages for a question within maxChars and numbers their sources [1]..[n]. Returns null when the
  * knowledge file does not cover the question well enough to answer from it.
  */
-export function pick(kb: Kb, query: string, maxChars: number, maxPassages = 6): Picked | null {
-  const hits = search(kb, query, 12);
+export function pick(kb: Kb, query: string, maxChars: number, maxPassages = 10): Picked | null {
+  const hits = search(kb, query, 40);
   if (!hits.length) return null;
   const top = hits[0].score;
-  // Keep passages that score at least 35% of the best one: the rest are usually off-topic.
-  const strong = hits.filter((h) => h.score >= top * 0.35);
-  const cov = coverage(kb, query, strong.slice(0, maxPassages));
-  if (top < SCORE_MIN || cov < COVER_MIN || !onTopic(kb, query, strong.slice(0, maxPassages))) return null;
+  // Whether the notes cover the question is judged on the best few passages (35% of the top score or more)...
+  const gate = hits.filter((h) => h.score >= top * 0.35).slice(0, GATE_PASSAGES);
+  const cov = coverage(kb, query, gate);
+  if (top < SCORE_MIN || cov < COVER_MIN || !onTopic(kb, query, gate)) return null;
   // A question about a name the notes never mention (another product, law or version) is not covered.
   if (names(kb, query).some((n) => !mentions(kb, n))) return null;
+  // ...and the model then gets as many matching passages as fit, from a wider pool. The two notes that match best
+  // overall rank higher, so the answer's own note contributes its other facts rather than a stray passage elsewhere.
+  const bySrc = new Map<number, number[]>();
+  const pool = hits.filter((h) => h.score >= top * 0.2);
+  for (const h of pool) { const v = bySrc.get(h.source) ?? []; v.push(h.score); bySrc.set(h.source, v); }
+  const best = new Set([...bySrc].map(([s, v]) => [s, v[0] + 0.5 * (v[1] ?? 0)] as const).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([s]) => s));
+  const ranked = pool.map((h) => ({ h, r: best.has(h.source) ? h.score * SOURCE_BOOST : h.score })).sort((a, b) => b.r - a.r || a.h.i - b.h.i).map((x) => x.h);
   const order: number[] = []; const bySource = new Map<number, string[]>();
   let used = 0; const kept: Hit[] = [];
-  for (const h of strong) {
+  for (const h of ranked) {
     if (kept.length >= maxPassages) break;
     const add = h.text.length + 4 + (bySource.has(h.source) ? 0 : (kb.sources[h.source]?.title.length ?? 0) + 30);
     if (used + add > maxChars) continue;
@@ -228,7 +275,9 @@ export const sourcesMarkdown = (sources: KbSource[], heading = 'Sources') =>
  */
 export function finishAnswer(draft: string, picked: Picked, kb: Kb | undefined, name: string): { text: string; cited: KbSource[]; covered: boolean } {
   const body = draft.trim();
-  if (!body || (NOT_COVERED_RE.test(body) && body.length < 200)) return { text: notCoveredText(kb, name), cited: [], covered: false };
+  // A short reply that only says the sources don't cover it (no cited fact) becomes the standard not-covered answer;
+  // an answer that covers part of the question and names the missing part keeps its cited facts.
+  if (!body || (NOT_COVERED_RE.test(body) && body.length < 200 && !/\[\d{1,2}\]/.test(body))) return { text: notCoveredText(kb, name), cited: [], covered: false };
   const n = picked.sources.length;
   const allowed = new Set(picked.sources.map((s) => s.url));
   const used = new Set<number>();
@@ -249,13 +298,13 @@ export function finishAnswer(draft: string, picked: Picked, kb: Kb | undefined, 
 export const stripSources = (t: string) => t.replace(/\n*\*\*Sources[^*]*\*\*[\s\S]*$/i, '').trim();
 
 // ------------------------------------------------------------------ loading
-type Common = Pick<Kb, 'common' | 'everyday' | 'known'>;
+type Common = Pick<Kb, 'common' | 'everyday' | 'wider' | 'known'>;
 let commonP: Promise<Common> | undefined;
 /** Everyday and knowledge-base-wide words, as stemmed terms. */
 export const commonTerms = (words: string[]) => new Set(terms(words.join(' ')));
 /** The shared word lists of web/public/kb/_common.json, ready for a Kb. */
-export const commonOf = (j: { words?: string[]; everyday?: string[]; names?: string[] }): Common =>
-  ({ common: commonTerms(j.words ?? []), everyday: commonTerms(j.everyday ?? []), known: new Set(j.names ?? []) });
+export const commonOf = (j: { words?: string[]; everyday?: string[]; wider?: string[]; names?: string[] }): Common =>
+  ({ common: commonTerms(j.words ?? []), everyday: commonTerms(j.everyday ?? []), wider: commonTerms(j.wider ?? []), known: new Set(j.names ?? []) });
 function loadCommon() {
   commonP ??= fetch('/kb/_common.json').then((r) => (r.ok ? r.json() : {})).then(commonOf).catch(() => ({}));
   return commonP;

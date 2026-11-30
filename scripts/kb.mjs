@@ -2,6 +2,7 @@
 // notes its README links) and the official-docs passages in knowledge/_library/ into small cited passages, and
 // writes one file per agent: web/public/kb/<slug>.json. The chat retrieves from that file at answer time
 // (web/src/ai/kb.ts), so the on-device model only ever sees the few passages that match the question.
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { rel } from './lib.mjs';
@@ -91,8 +92,17 @@ export function libraryPassages(slug) {
   return docs;
 }
 
-/** Writes web/public/kb/<slug>.json for every agent; returns { slug: passageCount }. */
+/** Key of a passage in knowledge/_library/search-keywords.json: the first 12 hex digits of its text's SHA-1. */
+export const passageKey = (text) => crypto.createHash('sha1').update(text).digest('hex').slice(0, 12);
+
+/**
+ * Writes web/public/kb/<slug>.json for every agent; returns { slug: passageCount }. A passage is [source, text] or
+ * [source, text, keywords]: the keywords (knowledge/_library/search-keywords.json) are other words people use for
+ * what the passage says ("surname ending" for LIKE '%bar'). Search matches them; the model never sees them.
+ */
 export function buildKb(slugs) {
+  const kwFile = rel('knowledge', '_library', 'search-keywords.json');
+  const keywords = fs.existsSync(kwFile) ? JSON.parse(fs.readFileSync(kwFile, 'utf8')) : {};
   const out = rel('web', 'public', 'kb');
   fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(out, { recursive: true });
@@ -109,7 +119,8 @@ export function buildKb(slugs) {
     const passages = docs.map((d) => {
       const key = `${d.url}|${d.title}`;
       if (!idx.has(key)) { idx.set(key, sources.length); sources.push({ title: d.title, src: d.src, pub: d.pub, url: d.url, lic: d.lic, note: d.note }); }
-      return [idx.get(key), d.text];
+      const extra = keywords[passageKey(d.text)];
+      return extra ? [idx.get(key), d.text, extra] : [idx.get(key), d.text];
     });
     fs.writeFileSync(path.join(out, `${slug}.json`), JSON.stringify({ v: 1, slug, sources, passages }));
     counts[slug] = passages.length;
@@ -122,10 +133,15 @@ export function buildKb(slugs) {
   // Everyday English words (knowledge/_library/english-common.txt, made by scripts/everyday-words.py): "boss",
   // "Friday", "three". They only rephrase a question, so the chat never treats them as its topic.
   const english = rel('knowledge', '_library', 'english-common.txt');
-  const everyday = fs.existsSync(english) ? fs.readFileSync(english, 'utf8').split('\n').filter((w) => /^[a-z]{3,}$/.test(w)) : [];
+  const lines = fs.existsSync(english) ? fs.readFileSync(english, 'utf8').split('\n') : [];
+  const words = lines.filter((w) => /^[a-z]{3,}$/.test(w));
+  // The most frequent ones ("# core: N") never name a question's topic; the rest ("stash", "spinner", but also
+  // "tomato") are kept apart, as weaker signs of an uncovered topic than a word English doesn't have at all.
+  const core = Number(lines.find((l) => l.startsWith('# core:'))?.match(/\d+/)?.[0] ?? words.length);
+  const everyday = words.slice(0, core), wider = words.slice(core).filter((w) => !common.has(w));
   for (const w of everyday) common.add(w);
   // Mixed-case names the knowledge base itself uses ("iPhone", "JavaScript"): known, so a question may name them.
   const known = [...names].filter(([, n]) => n >= 3).map(([w]) => w).sort();
-  fs.writeFileSync(path.join(out, '_common.json'), JSON.stringify({ v: 1, words: [...common].sort(), everyday, names: known }));
+  fs.writeFileSync(path.join(out, '_common.json'), JSON.stringify({ v: 1, words: [...common].sort(), everyday, wider, names: known }));
   return counts;
 }

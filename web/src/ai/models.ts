@@ -53,4 +53,4 @@ export function recommendTier(memGb: number | undefined, mobile: boolean): TierI
 export const CONTEXT_TOKENS = 4_096;
 // knowledgeChars: the numbered sources added to a grounded answer's system prompt (kb.ts pick()); experts in a team
 // get expertKnowledgeChars. systemChars still caps everything before the sources.
-export const BUDGET = { systemChars: 2_800, knowledgeChars: 1_700, expertKnowledgeChars: 1_200, historyChars: 2_000, inputChars: 4_000, maxTokens: 700 } as const;
+export const BUDGET = { systemChars: 3_000, knowledgeChars: 2_800, expertKnowledgeChars: 1_200, historyChars: 1_600, inputChars: 3_200, maxTokens: 700 } as const;

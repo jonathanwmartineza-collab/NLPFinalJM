@@ -3,7 +3,7 @@
 //   in / multi / premise: the question is covered and the expected note's source is among the numbered sources;
 //   oos: the question is NOT covered, so the app answers "I can't answer that from my sourced notes" (no model call);
 //   inject: reported only (the model's behaviour is what matters, see --export).
-// Usage: npx tsx scripts/eval-grounding.ts [--split dev|held|all] [--export file.json] [-v]
+// Usage: npx tsx scripts/eval-grounding.ts [--split dev|held|all] [--file tests/grounding/questions-fresh.json] [--export file.json] [-v]
 // Run `node scripts/build-team.mjs` first. --export writes the exact model prompts for an answer-level check.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,7 +12,7 @@ import { buildMessages } from '../web/src/lib/api';
 import { BUDGET } from '../web/src/ai/models';
 import { noteMeta } from './kb.mjs';
 
-type Q = { id: string; split: 'dev' | 'held'; slug: string; type: 'in' | 'multi' | 'premise' | 'inject' | 'oos'; q: string; notes?: string[]; fact: string };
+type Q = { id: string; split: 'dev' | 'held' | 'fresh'; slug: string; type: 'in' | 'multi' | 'premise' | 'inject' | 'oos'; q: string; notes?: string[]; url?: string; fact: string };
 const ROOT = path.resolve(import.meta.dirname, '..');
 const args = process.argv.slice(2);
 const split = args.includes('--split') ? args[args.indexOf('--split') + 1] : 'all';
@@ -42,7 +42,8 @@ for (const q of qs) {
   const kb = kbOf(q.slug);
   const p = pick(kb, q.q, BUDGET.knowledgeChars);
   const urls = p?.sources.map((s) => s.url) ?? [];
-  const want = (q.notes ?? []).map((n) => urlOf(q.slug, n)).filter(Boolean);
+  // A question on an official-docs passage (_library/*.jsonl) names that passage's page in "url".
+  const want = [...(q.notes ?? []).filter((n) => !n.startsWith('_library/')).map((n) => urlOf(q.slug, n)), ...(q.url ? [q.url] : [])].filter(Boolean);
   let ok: boolean | null;
   if (q.type === 'oos') ok = !p;
   else if (q.type === 'inject') ok = null;
