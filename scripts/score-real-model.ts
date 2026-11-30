@@ -13,7 +13,7 @@ const [file, out, chunks = '8'] = process.argv.slice(2);
 if (!file || !out) { console.error('usage: npx tsx scripts/score-real-model.ts results.json out-dir [chunks]'); process.exit(2); }
 const ROOT = path.resolve(import.meta.dirname, '..');
 const qs = new Map<string, any>();
-for (const f of ['questions.json', 'questions-fresh.json']) for (const q of JSON.parse(fs.readFileSync(path.join(ROOT, 'tests', 'grounding', f), 'utf8'))) qs.set(q.id, q);
+for (const f of ['questions.json', 'questions-fresh.json', 'questions-fresh4.json', 'questions-showcase3.json']) for (const q of JSON.parse(fs.readFileSync(path.join(ROOT, 'tests', 'grounding', f), 'utf8'))) qs.set(q.id, q);
 const common = commonOf(JSON.parse(fs.readFileSync(path.join(ROOT, 'web', 'public', 'kb', '_common.json'), 'utf8')));
 const kbOf = (slug: string): Kb => ({ ...JSON.parse(fs.readFileSync(path.join(ROOT, 'web', 'public', 'kb', `${slug}.json`), 'utf8')), ...common });
 const urlOf = (slug: string, note: string) => {
