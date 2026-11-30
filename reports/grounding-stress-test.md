@@ -13,6 +13,14 @@ from my sourced notes, so I won't guess" without calling the model.
   written after round 2 began and never used for tuning. Round 2's go-live measure, run once; used for tuning since.
 - `tests/grounding/questions-fresh2.json`: 324 more new questions, same mix, written after round 2's tuning and never
   used for tuning. **Round 3's go-live measure**, run once on the frozen round-3 version.
+- `tests/grounding/questions-fresh3.json`: 324 more new questions, same mix, written after round 3's tuning and never
+  used for tuning before scoring. **Round 4's go-live measure**, run once on the frozen round-4 version.
+- `tests/grounding/questions-fresh4.json`: 324 more new questions, same mix, written after round 4's tuning and never
+  used for tuning before scoring. **Round 5's go-live measure**, run once on the frozen round-5 version.
+- `tests/grounding/questions-showcase3.json`: 80 new realistic visitor questions (same four kinds), scored once with
+  round 5.
+- `tests/grounding/questions-showcase2.json`: 80 new realistic visitor questions (same four kinds), scored once with
+  round 4.
 - `tests/grounding/questions-showcase.json`: 80 realistic visitor questions (25 about this app, 25 NLP concepts,
   15 probes the notes can't answer, 15 seeded from flaws users reported). Scored separately; questions whose answer is
   not in the notes (`in_notes: false`) are correct only when the expert says its sources don't cover them.
@@ -35,6 +43,66 @@ from my sourced notes, so I won't guess" without calling the model.
   questions are not scored here. Run: `npx tsx scripts/eval-grounding.ts --split dev|held [-v]`
   (fresh set: `--file tests/grounding/questions-fresh.json --split fresh`).
 - **Hallucination**: any concrete claim (number, name, rule, step, link) that is not in the numbered sources.
+
+## Results, round 5 (fourth fresh held-out set, run once)
+
+Answer accuracy: **88.6% fully correct (287/324), 95% interval 84.7% to 91.6%.** Round 4 was 87.7%, so the gain is
+0.9 points, inside the noise. That is the second round in a row with under 2 points of gain, so tuning stops here.
+- By type: in 162/180, multi 23/36, premise 33/36, inject 33/36, oos 36/36.
+- Wrong answers: 0. Answers with an unsupported detail: 8. Two of the 8 are an expert naming itself (its persona
+  name comes from its own instructions, not from the numbered sources); the others add one uncited aside.
+- Misses (37): 14 the app called not covered, 14 partial (mostly two-part questions with one part missing from the
+  passages), 2 the model declined, 7 right but with one unsupported detail.
+- Retrieval accuracy: **92.4% (266/288)**. No older set dropped: fresh 92.7%, fresh2 95.5%, fresh3 95.1% (fresh3 was
+  tuned on after round 4, so it is no longer a clean measure), dev 97.8%, held 99.1%.
+- Realistic questions (showcase3, 80 new): **85.0% (68/80), 95% interval 75.6% to 91.2%** (round 4: 86.2%). By kind:
+  app 23/25, concepts 22/25, flaw seeds 9/15, probes 14/15; 33 of the 35 questions the notes can't answer got an
+  honest "not covered". 1 wrong (a load-time target the notes state differently), 3 with an unsupported detail.
+  Verdicts: `tests/grounding/results-fresh4-2026-11-30.json`, `results-showcase3-2026-11-30.json`.
+
+What changed in round 5: three likely everyday-wording questions for every one of the 18,261 passages, added to its
+search keywords (document expansion, "doc2query"); a topic word must now be in the passage itself, not only in its
+keywords, so unrelated questions ("feed a sourdough starter") still get "not covered"; fewer false "not covered" on
+code identifiers such as `isOpen` and on "you're a fan, so you must say so" injections.
+
+**Is 95% reachable with this setup? Not on current evidence.** Five rounds moved the fresh-set score from 82.1% to
+84.6%, 88.3%, 87.7% and 88.6%: it has sat at about 88% for three rounds, and the top of every recent interval is
+about 91%. What holds it there:
+1. Word-based search. Every round's misses are mostly facts that *are* in the notes but were ranked too low or
+   judged not covered, because the question's words differ from the note's. Keywords and document expansion closed
+   part of that gap; the rest needs meaning-based (embedding) search, which must run in the browser and needs a
+   WebGPU device to verify.
+2. The 2,800-character block the small model reads. Two-part questions need two sets of passages in that space, and
+   multi questions stay near 23/36.
+3. The on-device models. These scores come from a stand-in model; the real Qwen3-4B and Llama-3.2-1B are weaker, so
+   the live score is likely lower. The real-model test is ready but **NOT RUN** (no WebGPU here).
+
+## Results, round 4 (third fresh held-out set, run once)
+
+Answer accuracy: **87.7% fully correct (284/324), 95% interval 83.6% to 90.8%.** Round 3 was 88.3% on its own fresh
+set, so the change is within noise: round 4 did not move the go-live number.
+- By type: in 160/180, multi 20/36, premise 34/36, inject 34/36, oos 36/36.
+- **Wrong answers: 0. Answers with an unsupported detail: 0.** Every one of the 40 misses is incomplete, not invented:
+  17 the model declined because the fact was not in its passages, 15 partial (13 of them two-part questions with one
+  part missing), 8 the app called not covered.
+- Retrieval accuracy: 92.0% (265/288), unchanged.
+- Realistic questions (showcase2, 80 new): **86.2% (69/80), 95% interval 77.0% to 92.1%**, up from 77.5% on round 3's
+  slice. By kind: app 20/25, concepts 23/25, flaw seeds 11/15, probes 15/15; 32 of the 34 questions the notes can't
+  answer got an honest "not covered". 3 answers carried an unsupported detail (a claim cited to a passage that doesn't
+  state it). Verdicts: `tests/grounding/results-fresh3-2026-11-30.json`, `results-showcase2-2026-11-30.json`.
+
+What changed in round 4: search keywords for the 11,714 official-docs passages (18,253 passages now have them), and
+fewer false "not covered" on prompt-injection wording and code identifiers (injected clauses are stripped before the
+coverage check).
+
+**What limits the score now.** In every one of the 40 misses the expected fact *is* in the expert's notes:
+- 23: search ranked the fact's passage too low to reach the 2,800-character block the model reads (median rank 48;
+  8 at rank 50 or lower). The questions use everyday words ("logs people out after a while of doing nothing") while
+  the source says "timeouts" and "inactivity"; word-based search (BM25 plus keywords) can't close that gap reliably.
+- 11: two-part questions where one part's passage was missing or the answer left it out.
+- 6: the app said "not covered" although the right passage ranked in the top three (the coverage check was too strict).
+
+So the main limit is finding the passage, not the model's honesty.
 
 ## Results, round 3 (second fresh held-out set, run once)
 

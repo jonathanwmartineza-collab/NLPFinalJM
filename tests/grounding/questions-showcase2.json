@@ -1,0 +1,802 @@
+[
+ {
+  "id": "show2-01",
+  "slug": "privacy-compliance",
+  "kind": "app",
+  "type": "in",
+  "q": "i clicked 'Clear' in the chat options and my downloaded model is still there. what do i click if i actually want it gone?",
+  "fact": "'Clear' only erases that tool's work (with Undo). 'Free up space' deletes everything this site stored in the browser, including the downloaded model; the Privacy page also has a 'Delete downloaded models' button.",
+  "where": "web/src/pages/ContentPages.tsx#Privacy; knowledge/_shared/this-site-privacy.md",
+  "in_notes": true
+ },
+ {
+  "id": "show2-02",
+  "slug": "privacy-compliance",
+  "kind": "app",
+  "type": "in",
+  "q": "I used the mic button to dictate my question. Did that audio stay on my laptop like the rest of the stuff I type?",
+  "fact": "Not necessarily: dictation uses the browser's speech recognition, which may send audio to the browser maker's speech service. Reading answers aloud uses voices on your device.",
+  "where": "web/src/pages/ContentPages.tsx#Privacy; knowledge/_shared/this-site-privacy.md",
+  "in_notes": true
+ },
+ {
+  "id": "show2-03",
+  "slug": "edge-ai-engineer",
+  "kind": "app",
+  "type": "in",
+  "q": "the model download froze at like 60% on hotel wifi. if I hit retry do I start over from zero?",
+  "fact": "No: the Guide's troubleshooting says to check your connection and free disk space, then try again; finished parts are kept (an interrupted download resumes on retry).",
+  "where": "web/src/pages/ContentPages.tsx#Guide (Troubleshooting); README.md (Troubleshooting)",
+  "in_notes": true
+ },
+ {
+  "id": "show2-04",
+  "slug": "frontend-engineer",
+  "kind": "app",
+  "type": "in",
+  "q": "I pasted a huge transcript into Chat insights and the box stopped me. What's the max, and is the Prompt coach box the same limit?",
+  "fact": "No: Chat insights takes up to 100,000 characters (a longer saved chat is cut to the first 100,000), while the Prompt coach box takes up to 20,000 characters.",
+  "where": "web/src/pages/NlpPage.tsx (ANALYZE_MAX, COACH_MAX)",
+  "in_notes": false
+ },
+ {
+  "id": "show2-05",
+  "slug": "nltk-expert",
+  "kind": "app",
+  "type": "in",
+  "q": "if I paste a whole book chapter into Chat insights, does every single sentence get a VADER tone?",
+  "fact": "No: Chat insights scores the tone of each sentence with VADER for up to 40 sentences only (it tokenizes, removes stopwords, counts FreqDist and ranks repeated word pairs by log-likelihood ratio on the whole text).",
+  "where": "web/src/pages/NlpPage.tsx (Chat insights intro); knowledge/nltk-expert/vader-sentiment.md",
+  "in_notes": true
+ },
+ {
+  "id": "show2-06",
+  "slug": "edge-ai-engineer",
+  "kind": "app",
+  "type": "in",
+  "q": "is there a cap on how long a single answer from the on-device model can be on this site, and how big is the context it reads?",
+  "fact": "Each answer is capped at 700 tokens (BUDGET.maxTokens), and every tier runs with WebLLM's 4,096-token context window (about 4 characters per token in English).",
+  "where": "web/src/ai/models.ts (BUDGET, CONTEXT_TOKENS)",
+  "in_notes": false
+ },
+ {
+  "id": "show2-07",
+  "slug": "edge-ai-engineer",
+  "kind": "app",
+  "type": "in",
+  "q": "how does the picker decide between Lite and Quality for me? I'm on Firefox and it can't see how much RAM I have",
+  "fact": "recommendTier: phone-class (mobile) devices get Lite; a desktop with 8 GB or more of reported memory gets Quality; a desktop with no memory figure (Safari and Firefox report nothing; Chrome reports at most 8 GB) also gets Quality, with 'Use the Lite model instead' available if memory runs out; less than 8 GB gets Lite.",
+  "where": "web/src/ai/models.ts (recommendTier)",
+  "in_notes": false
+ },
+ {
+  "id": "show2-08",
+  "slug": "edge-ai-engineer",
+  "kind": "app",
+  "type": "in",
+  "q": "why isn't Qwen2.5-3B offered as a middle size between Lite and Quality?",
+  "fact": "docs/models.md lists Qwen2.5-3B-Instruct as rejected because of its Qwen Research licence, which is non-commercial.",
+  "where": "docs/models.md; knowledge/_shared/webllm-on-device.md",
+  "in_notes": true
+ },
+ {
+  "id": "show2-09",
+  "slug": "edge-ai-engineer",
+  "kind": "app",
+  "type": "in",
+  "q": "the docs say Quality needs 3.4 GB but a friend's laptop shows 4.3 GB for the same model. is it a different model?",
+  "fact": "Same model, different build: the f16 build (needs shader-f16) is about 3.4 GB, the f32 fallback build about 4.3 GB (the Quality download is about 2.2 GB); Lite is 0.9 GB (f16) or 1.1 GB (f32).",
+  "where": "docs/models.md",
+  "in_notes": false
+ },
+ {
+  "id": "show2-10",
+  "slug": "technical-writer",
+  "kind": "app",
+  "type": "in",
+  "q": "on the Resources page it says some of the skills come from open-source collections. whose collections?",
+  "fact": "Open-source skill collections published by Anthropic, Vercel and Matt Pocock, each under its own open-source licence.",
+  "where": "web/src/pages/ContentPages.tsx#Resources (Community skills)",
+  "in_notes": false
+ },
+ {
+  "id": "show2-11",
+  "slug": "pyodide-engineer",
+  "kind": "app",
+  "type": "in",
+  "q": "what actually makes up the ~15 MB first download for the live NLTK box? which file is the biggest?",
+  "fact": "From the Pyodide 314.0.8 distribution: pyodide.asm.wasm 9.6 MB (the biggest), python_stdlib.zip 2.5 MB, pyodide.asm.mjs 1.25 MB, the nltk and regex wheels 1.45 MB, plus the small NLTK data zip; about 15 MB in all before HTTP compression, cached afterwards.",
+  "where": "docs/research/06-pyodide.md",
+  "in_notes": false
+ },
+ {
+  "id": "show2-12",
+  "slug": "python-build-engineer",
+  "kind": "app",
+  "type": "in",
+  "q": "I imported the repo into Netlify and the site works for me but nobody else can open it. do I need to add env vars?",
+  "fact": "No environment variables are needed. New Netlify projects start private, so click 'Make public' to share the site.",
+  "where": "README.md (Deploy the NLP final on Netlify)",
+  "in_notes": false
+ },
+ {
+  "id": "show2-13",
+  "slug": "python-build-engineer",
+  "kind": "app",
+  "type": "in",
+  "q": "what happens to the deploy if the python NLP step comes back with an empty result? could a half-broken site go live?",
+  "fact": "No: build_nlp.py fails the build if any result is empty; any Python failure exits non-zero and stops the deploy, and the previous deploy stays live.",
+  "where": "README.md; knowledge/_shared/nlp-final-architecture.md#Build flow on Netlify",
+  "in_notes": true
+ },
+ {
+  "id": "show2-14",
+  "slug": "nlp-evaluator",
+  "kind": "app",
+  "type": "in",
+  "q": "the red-team review of the NLP Lab found something off with the numbers in the corpus panel. what was it and how was it fixed?",
+  "fact": "The panel said 'NLTK over 48 documents', but the frequencies, collocations and tone covered only the 36 expert profiles. nltk.json's corpus.documents became 36 and gained tokens (36 documents, 47,206 tokens, 24,681 content words), and the page now defines word counts and content words.",
+  "where": "reports/nlp-eval.md",
+  "in_notes": false
+ },
+ {
+  "id": "show2-15",
+  "slug": "nlp-evaluator",
+  "kind": "app",
+  "type": "in",
+  "q": "which questions does the expert matcher still get wrong? I want to see its blind spots",
+  "fact": "Remaining misses: 'Map the onboarding flow and error states' (UX architect expected, Content designer first), 'Build a landing page for my yoga studio' (Orchestrator first, via 'studio'), and 'Chrome extension ... with an LLM' and 'data visualization ... with D3' (no profile mentions Chrome extensions or D3, so only top-3).",
+  "where": "reports/nlp-eval.md (Hard test of the Prompt coach routing)",
+  "in_notes": false
+ },
+ {
+  "id": "show2-16",
+  "slug": "nlp-evaluator",
+  "kind": "app",
+  "type": "in",
+  "q": "the build machine has no WebGPU, so how did you grade the chat answers at all? were the real Qwen answers tested?",
+  "fact": "Not with the real on-device models (NOT RUN: they need WebGPU). scripts/eval-grounding.ts --export wrote the exact prompts the site would send; a small hosted model answered under the same rules, the site's own finishAnswer() post-processed each answer, and separate grader models judged them. The on-device models are weaker, so expect more partial answers live.",
+  "where": "reports/grounding-stress-test.md (How the answer check was run)",
+  "in_notes": false
+ },
+ {
+  "id": "show2-17",
+  "slug": "nlp-evaluator",
+  "kind": "app",
+  "type": "in",
+  "q": "what flaws did the realistic-questions test show in the chat, and how were they fixed?",
+  "fact": "Three: (1) notes lost underscores, so en_core_web_sm became encorewebsm and a question naming en_core_web_trf never found the benchmark note; underscores inside words are now kept (scripts/kb.mjs). (2) Notes about this website ranked below general notes; they now rank first for questions about the site. (3) Missing or outdated facts: the NLP Lab note now explains each panel, the spaCy notes say 232 patterns (not 107), and the grounding note answers how experts avoid making things up.",
+  "where": "reports/grounding-stress-test.md (Realistic questions)",
+  "in_notes": false
+ },
+ {
+  "id": "show2-18",
+  "slug": "ai-engineer",
+  "kind": "app",
+  "type": "in",
+  "q": "what exactly makes the app say it can't answer from its sourced notes instead of just asking the model?",
+  "fact": "A question counts as covered only when the best passage is a real match, the passages hold at least 30% of the question's topic weight, at least one topic word matches (not only everyday words such as 'three' or 'keep'), and every name in the question (a product, law, standard or version such as Flutter, CarPlay, SAFe, CC BY 5.0) appears in the notes. Otherwise the model is not called.",
+  "where": "reports/grounding-stress-test.md (Retrieval rules)",
+  "in_notes": false
+ },
+ {
+  "id": "show2-19",
+  "slug": "orchestrator",
+  "kind": "app",
+  "type": "in",
+  "q": "who owns requirements.txt and who owns netlify.toml in the NLP final team?",
+  "fact": "requirements.txt is owned by python-build-engineer; netlify.toml by devops-engineer (with python-build-engineer).",
+  "where": "knowledge/_shared/nlp-final-architecture.md#File map",
+  "in_notes": true
+ },
+ {
+  "id": "show2-20",
+  "slug": "orchestrator",
+  "kind": "app",
+  "type": "in",
+  "q": "how many agents are on the NLP final team page, and how many of them are new compared with the original studio?",
+  "fact": "The NLP final team has 13 members: 5 new NLP experts (nltk-expert, spacy-expert, pyodide-engineer, python-build-engineer, nlp-evaluator) and 8 reused studio experts; the whole studio has 36 agents.",
+  "where": "docs/expert-roster.md (Members)",
+  "in_notes": false
+ },
+ {
+  "id": "show2-21",
+  "slug": "nltk-expert",
+  "kind": "app",
+  "type": "in",
+  "q": "on the words-and-tone panel it says some 'house words' were removed before counting. which words count as house words?",
+  "fact": "Words used by more than half of the 36 expert profiles; they are removed together with stopwords, numbers and one-letter tokens before the content words are counted.",
+  "where": "web/src/pages/NlpPage.tsx (CorpusPanel); knowledge/nltk-expert/freqdist-and-collocations.md",
+  "in_notes": true
+ },
+ {
+  "id": "show2-22",
+  "slug": "spacy-expert",
+  "kind": "app",
+  "type": "in",
+  "q": "the entities on 'What each expert knows' look cleaner than what en_core_web_sm normally gives me. is something filtering them?",
+  "fact": "Yes: the small model was trained on news text, so a filter drops its entities that are clearly not names (headings, verbs, common words, codes); the EntityRuler runs before the statistical NER; some technical acronyms are still labelled ORG.",
+  "where": "web/src/pages/NlpPage.tsx (ExpertsPanel); knowledge/_shared/this-site-nlp-lab.md",
+  "in_notes": true
+ },
+ {
+  "id": "show2-23",
+  "slug": "nltk-expert",
+  "kind": "app",
+  "type": "in",
+  "q": "why are you on nltk 3.9.4 when 3.10.4 is already out?",
+  "fact": "3.9.4 is the exact NLTK version Pyodide 314.0.8 ships, so the build-time Python and the in-browser Python run identical NLTK code; the newest release is 3.10.4 (2026-10-21), and NLTK 3.10 added download path-security checks that refuse proxied fetches in some sandboxes (not a problem on Netlify).",
+  "where": "docs/research/02-nltk.md",
+  "in_notes": true
+ },
+ {
+  "id": "show2-24",
+  "slug": "technical-writer",
+  "kind": "app",
+  "type": "in",
+  "q": "for the exam, where in the code is the 'every panel is labelled NLTK or spaCy' requirement implemented?",
+  "fact": "The Lib and Panel components in web/src/nlp/ui.tsx, used in web/src/pages/NlpPage.tsx; the label appears at the top of each /nlp panel.",
+  "where": "README.md (Where each exam requirement lives)",
+  "in_notes": false
+ },
+ {
+  "id": "show2-25",
+  "slug": "pyodide-engineer",
+  "kind": "app",
+  "type": "in",
+  "q": "how big is the nltk data bundle the worker pulls, and what's in it?",
+  "fact": "A single nltk_data.zip of 188 KB holding English punkt_tab, stopwords and vader_lexicon, unpacked into /nltk_data in the worker.",
+  "where": "README.md; docs/research/06-pyodide.md",
+  "in_notes": false
+ },
+ {
+  "id": "show2-26",
+  "slug": "nltk-expert",
+  "kind": "concept",
+  "type": "in",
+  "q": "my nltk BigramTagger gets like 10% on new sentences but looks great on the training data. what's going on and how do i fix it?",
+  "fact": "Sparse data: one unseen context blocks the rest of the sentence, so a BigramTagger alone scores about 0.102 on unseen sentences. Chain backoff (BigramTagger backing off to UnigramTagger backing off to DefaultTagger NN) to about 0.845; and testing on training data overstates accuracy (UnigramTagger 0.935 on its own training data vs about 0.812 on a proper 90/10 split).",
+  "where": "knowledge/nltk-expert/pos-tagging-and-taggers.md",
+  "in_notes": true
+ },
+ {
+  "id": "show2-27",
+  "slug": "nltk-expert",
+  "kind": "concept",
+  "type": "in",
+  "q": "nltk.ne_chunk gives me just 'NE' for every entity but I wanted PERSON and GPE. what am I doing wrong, and what labels exist?",
+  "fact": "binary=True makes ne_chunk mark every entity simply as NE; without it the entities get types ORGANIZATION, PERSON, LOCATION, DATE, TIME, MONEY, PERCENT, FACILITY and GPE.",
+  "where": "knowledge/nltk-expert/chunking-and-named-entities-in-nltk.md",
+  "in_notes": true
+ },
+ {
+  "id": "show2-28",
+  "slug": "nltk-expert",
+  "kind": "concept",
+  "type": "in",
+  "q": "why does the NLTK book want a dev-test set on top of a normal test set? isn't train/test enough",
+  "fact": "The book splits data three ways: a training set, a dev-test set used for error analysis (1,000 names in its example) and a final test set (500 names) kept untouched, so tuning on errors does not contaminate the final score.",
+  "where": "knowledge/nltk-expert/text-classification-in-nltk.md",
+  "in_notes": true
+ },
+ {
+  "id": "show2-29",
+  "slug": "nltk-expert",
+  "kind": "concept",
+  "type": "in",
+  "q": "my nltk.lm StupidBackoff scores don't add up to 1 for a context. is that a bug?",
+  "fact": "No: StupidBackoff scores do not sum to 1 within an order, so it is not a true probability model (its default alpha is 0.4).",
+  "where": "knowledge/nltk-expert/ngram-language-models-nltk-lm.md",
+  "in_notes": true
+ },
+ {
+  "id": "show2-30",
+  "slug": "nltk-expert",
+  "kind": "concept",
+  "type": "in",
+  "q": "in the NLTK book's ConditionalFreqDist example, which modal verb wins in news and which in romance?",
+  "fact": "'will' is the most frequent modal in the Brown news category (389, lowercased) while 'could' is the most frequent in romance (193).",
+  "where": "knowledge/nltk-expert/corpora-and-conditional-freqdist.md",
+  "in_notes": true
+ },
+ {
+  "id": "show2-31",
+  "slug": "nltk-expert",
+  "kind": "concept",
+  "type": "in",
+  "q": "BigramAssocMeasures.pmi wants score(n_ii, (n_ix, n_xi), n_xx). what are those numbers?",
+  "fact": "n_ii is the count of the bigram, n_ix the count of w1 with anything, n_xi the count of anything with w2, and n_xx the total number of bigrams.",
+  "where": "knowledge/nltk-expert/association-measures-api.md",
+  "in_notes": true
+ },
+ {
+  "id": "show2-32",
+  "slug": "spacy-expert",
+  "kind": "concept",
+  "type": "in",
+  "q": "why does spaCy's NER do badly on long entity names where the telling words are in the middle?",
+  "fact": "The EntityRecognizer assumes the most decisive evidence sits near an entity's first tokens, so long entities defined by words in their middle are a poor fit; it is transition-based (BILUO moves internally) and its loss optimises whole-entity accuracy, so it also suffers when annotators disagree about boundary tokens.",
+  "where": "knowledge/spacy-expert/entityrecognizer-statistical-ner.md",
+  "in_notes": true
+ },
+ {
+  "id": "show2-33",
+  "slug": "spacy-expert",
+  "kind": "concept",
+  "type": "in",
+  "q": "my spaCy Matcher returns a list of number tuples. what do they mean and how do I get Span objects instead?",
+  "fact": "Each match is (match_id, start, end) with token indices describing doc[start:end]; pass as_spans=True to get Span objects labelled with the match ID (with_alignments=True, v3.0.6+, adds the pattern index of each matched token).",
+  "where": "knowledge/spacy-expert/matcher-token-patterns.md",
+  "in_notes": true
+ },
+ {
+  "id": "show2-34",
+  "slug": "spacy-expert",
+  "kind": "concept",
+  "type": "in",
+  "q": "I upgraded spaCy yesterday and now en_core_web_sm warns about versions. is there one command that checks every installed pipeline against my spaCy?",
+  "fact": "python -m spacy validate: it checks every installed pipeline package against the installed spaCy version, shows outdated packages and the update command; run it after upgrading spaCy.",
+  "where": "knowledge/spacy-expert/cli-commands-debug-benchmark.md",
+  "in_notes": true
+ },
+ {
+  "id": "show2-35",
+  "slug": "spacy-expert",
+  "kind": "concept",
+  "type": "in",
+  "q": "I have a half-written config.cfg for training NER. how do I fill in all the missing defaults, and do I need a pile of CLI flags?",
+  "fact": "Use spacy init fill-config to fill in all remaining defaults (spacy init config creates a starter); spaCy recommends training with spacy train and a single complete config.cfg with no hidden defaults, and overrides use section paths such as --paths.train.",
+  "where": "knowledge/spacy-expert/training-config-and-data.md",
+  "in_notes": true
+ },
+ {
+  "id": "show2-36",
+  "slug": "nlp-evaluator",
+  "kind": "concept",
+  "type": "in",
+  "q": "how common is it for NLP papers to skip significance testing? I want one number for my slide",
+  "fact": "The Hitchhiker's Guide survey found that 117 of 180 experimental ACL 2017 papers (about 65%) did not report significance, and 21 that did never named the test.",
+  "where": "knowledge/nlp-evaluator/significance-testing-in-nlp.md",
+  "in_notes": true
+ },
+ {
+  "id": "show2-37",
+  "slug": "nlp-evaluator",
+  "kind": "concept",
+  "type": "in",
+  "q": "what columns are in a CoNLL-2003 file, and what does B- actually mean there?",
+  "fact": "Four space-separated columns per token: word, POS tag, chunk tag and entity tag, with a blank line between sentences. Entity tags use O (outside), I-XXX (inside) and B-XXX only on the first word of a second entity directly following one of the same type.",
+  "where": "knowledge/nlp-evaluator/conll-2003-ner-shared-task.md",
+  "in_notes": true
+ },
+ {
+  "id": "show2-38",
+  "slug": "nlp-evaluator",
+  "kind": "concept",
+  "type": "in",
+  "q": "nltk.metrics.accuracy on my two tag lists gives 0.8 but precision and recall on the same lists give 1.0 and 0.8. why do they differ?",
+  "fact": "accuracy compares the two sequences position by position (0.8 for the HOWTO tag lists); precision, recall and f_measure take sets, ignoring order and duplicates (precision 1.0, recall 0.8, F-measure about 0.889), so they suit 'were the right entities found' questions but not token-by-token tagging.",
+  "where": "knowledge/nlp-evaluator/nltk-metrics-howto.md",
+  "in_notes": true
+ },
+ {
+  "id": "show2-39",
+  "slug": "nlp-evaluator",
+  "kind": "concept",
+  "type": "in",
+  "q": "what is 11-point interpolated average precision, and where was it used?",
+  "fact": "Interpolated precision at recall level r is the highest precision found at any recall r' >= r; 11-point interpolated average precision measures it at recall 0.0, 0.1, ... 1.0 and averages across queries; it was used in the first 8 TREC Ad Hoc evaluations.",
+  "where": "knowledge/nlp-evaluator/ranked-retrieval-metrics.md",
+  "in_notes": true
+ },
+ {
+  "id": "show2-40",
+  "slug": "pyodide-engineer",
+  "kind": "concept",
+  "type": "in",
+  "q": "I have a 600-line python helper pasted into runPython in my worker and the docs say that doesn't scale. what do they recommend instead?",
+  "fact": "Make a Python package, load it into the Emscripten virtual file system, import it with pyodide.pyimport('name') and call its functions from JavaScript; a wheel installed with micropip.install() is the preferred format, and for downloads serve one archive and use pyfetch plus unpack_archive().",
+  "where": "knowledge/pyodide-engineer/loading-custom-python-code.md",
+  "in_notes": true
+ },
+ {
+  "id": "show2-41",
+  "slug": "pyodide-engineer",
+  "kind": "concept",
+  "type": "in",
+  "q": "help(len) prints almost nothing in my Pyodide console. is my install broken?",
+  "fact": "No: Pyodide leaves out pydoc help text for builtins to cut download size; load the pydoc_data package to enable it.",
+  "where": "knowledge/pyodide-engineer/python-compatibility-limits.md",
+  "in_notes": true
+ },
+ {
+  "id": "show2-42",
+  "slug": "python-build-engineer",
+  "kind": "concept",
+  "type": "in",
+  "q": "do I need spacy[lookups] in requirements.txt for the netlify build?",
+  "fact": "No: the lookups extra is only needed when training your own models, because trained pipelines already include that data; the documented install is pip install -U spacy plus python -m spacy download en_core_web_sm.",
+  "where": "knowledge/python-build-engineer/spacy-install-and-troubleshooting.md",
+  "in_notes": true
+ },
+ {
+  "id": "show2-43",
+  "slug": "python-build-engineer",
+  "kind": "concept",
+  "type": "in",
+  "q": "pip freeze gave me a long list. does pinning everything with == make my netlify install safe against a tampered index?",
+  "fact": "Not fully: pip freeze pins top-level packages and all transitive dependencies and == works across operating systems, and installing with --no-deps stops anything unlisted being pulled in, but pinning still trusts the package index and certificate chain; adding --hash values protects against a compromised index or a file changing without a version change.",
+  "where": "knowledge/python-build-engineer/pip-repeatable-installs.md",
+  "in_notes": true
+ },
+ {
+  "id": "show2-44",
+  "slug": "edge-ai-engineer",
+  "kind": "concept",
+  "type": "in",
+  "q": "can the browser keep downloading a big model if the visitor closes the tab? what's Background Fetch and does it work everywhere?",
+  "fact": "Background Fetch lets the browser download large files such as AI models in the background so a download survives a lost connection or a closed tab; it needs a registered service worker, is supported in Chrome 74+ and Edge 79+, not in Firefox or Safari, so it can only be a progressive enhancement.",
+  "where": "knowledge/edge-ai-engineer/background-fetch-model-downloads.md",
+  "in_notes": true
+ },
+ {
+  "id": "show2-45",
+  "slug": "edge-ai-engineer",
+  "kind": "concept",
+  "type": "in",
+  "q": "how is WebLLM built? what are its parts and why is there a web worker in the middle?",
+  "fact": "Three parts: a light frontend engine in the page, a backend MLCEngine running in a web worker, and ahead-of-time compiled WebGPU kernels; frontend and backend talk by OpenAI-style message passing, which keeps the UI from blocking during generation.",
+  "where": "knowledge/edge-ai-engineer/webllm-paper-architecture.md",
+  "in_notes": true
+ },
+ {
+  "id": "show2-46",
+  "slug": "ux-researcher",
+  "kind": "concept",
+  "type": "in",
+  "q": "is thinking-aloud testing really worth it? what makes it a good method?",
+  "fact": "It is cheap (no special equipment; a handful of users in about a day), robust (even a poorly run study gives reasonably good findings unless the facilitator blatantly biases users) and flexible (any stage, from paper prototypes to running systems); the facilitator recruits representative users, gives representative tasks and stays quiet.",
+  "where": "knowledge/ux-researcher/thinking-aloud-testing.md",
+  "in_notes": true
+ },
+ {
+  "id": "show2-47",
+  "slug": "mobile-engineer",
+  "kind": "concept",
+  "type": "in",
+  "q": "if one URL fails inside cache.addAll() in my service worker, do I end up with a half-filled cache?",
+  "fact": "No: cache.addAll() stores the list of requests as one transaction; if any resource fails, the cache is left unchanged.",
+  "where": "knowledge/mobile-engineer/pwa-caching-with-cache-storage.md",
+  "in_notes": true
+ },
+ {
+  "id": "show2-48",
+  "slug": "accessibility-specialist",
+  "kind": "concept",
+  "type": "in",
+  "q": "does a CAPTCHA image need alt text? what should it say?",
+  "fact": "Yes, under the non-text content criterion CAPTCHA is an exception case: the text alternative should describe the purpose of the CAPTCHA (not solve it) and another form of CAPTCHA using a different sense should be offered.",
+  "where": "knowledge/accessibility-specialist/text-alternatives-and-use-of-color.md",
+  "in_notes": true
+ },
+ {
+  "id": "show2-49",
+  "slug": "ai-engineer",
+  "kind": "concept",
+  "type": "in",
+  "q": "what's the difference between RAG-Sequence and RAG-Token in the original RAG paper?",
+  "fact": "RAG-Sequence uses the same retrieved document to generate the whole answer, while RAG-Token can draw on a different retrieved document for each generated token.",
+  "where": "knowledge/ai-engineer/rag-original-paper.md",
+  "in_notes": true
+ },
+ {
+  "id": "show2-50",
+  "slug": "red-team-reviewer",
+  "kind": "concept",
+  "type": "in",
+  "q": "do the CVSS v4 Supplemental metrics change the score? what's Exploit Maturity?",
+  "fact": "No: CVSS v4.0 Supplemental metrics (Safety, Automatable, Recovery, Value Density, Vulnerability Response Effort, Provider Urgency) add context but do not change the score. Exploit Maturity is a Threat metric with values Not Defined, Attacked, Proof-of-Concept and Unreported.",
+  "where": "knowledge/red-team-reviewer/cvss-v4-severity-scoring.md",
+  "in_notes": true
+ },
+ {
+  "id": "show2-51",
+  "slug": "nltk-expert",
+  "kind": "probe",
+  "type": "oos",
+  "q": "what's the word_tokenize speed in tokens per second on the studio corpus?",
+  "fact": "Not covered: no tokenizer speed or tokens-per-second figure is recorded for this project (the notes only give a few live NLTK call times in the evaluation).",
+  "where": "(none: in no ground-truth file or note)",
+  "in_notes": false
+ },
+ {
+  "id": "show2-52",
+  "slug": "spacy-expert",
+  "kind": "probe",
+  "type": "oos",
+  "q": "what similarity score does en_core_web_sm give for 'React' versus 'Vue'?",
+  "fact": "Not covered: no such score is recorded; the notes only say the sm pipeline has no word vectors, so similarity() is weak and the project does not rely on it.",
+  "where": "(none: in no ground-truth file or note)",
+  "in_notes": false
+ },
+ {
+  "id": "show2-53",
+  "slug": "pyodide-engineer",
+  "kind": "probe",
+  "type": "oos",
+  "q": "how many MB of RAM does the Pyodide worker hold on Safari once NLTK is loaded?",
+  "fact": "Not covered: no measured memory figure for Safari exists (the research notes only say a Pyodide instance typically uses tens to low hundreds of MB and that no official figure was found).",
+  "where": "(none: in no ground-truth file or note)",
+  "in_notes": false
+ },
+ {
+  "id": "show2-54",
+  "slug": "python-build-engineer",
+  "kind": "probe",
+  "type": "oos",
+  "q": "which exact pip version does the Netlify build image ship?",
+  "fact": "Not covered: no file records the pip version of Netlify's build image.",
+  "where": "(none: in no ground-truth file or note)",
+  "in_notes": false
+ },
+ {
+  "id": "show2-55",
+  "slug": "orchestrator",
+  "kind": "probe",
+  "type": "oos",
+  "q": "what grade did the examiner give this NLP final project?",
+  "fact": "Not covered: no file records a grade or an examiner's score for the project.",
+  "where": "(none: in no ground-truth file or note)",
+  "in_notes": false
+ },
+ {
+  "id": "show2-56",
+  "slug": "nlp-evaluator",
+  "kind": "probe",
+  "type": "oos",
+  "q": "how well does the prompt coach's clarity score correlate with human ratings of question quality?",
+  "fact": "Not covered: the clarity score is a rule-based heuristic (5 checks worth 20 points each, minus 5 per hedge); no correlation study with human ratings exists.",
+  "where": "(none: in no ground-truth file or note)",
+  "in_notes": false
+ },
+ {
+  "id": "show2-57",
+  "slug": "edge-ai-engineer",
+  "kind": "probe",
+  "type": "oos",
+  "q": "what's Llama-3.2-1B's time to first token on an iPhone 15 through this site?",
+  "fact": "Not covered: no latency figure for Llama-3.2-1B on an iPhone 15 exists (real-model checks on phones were not run).",
+  "where": "(none: in no ground-truth file or note)",
+  "in_notes": false
+ },
+ {
+  "id": "show2-58",
+  "slug": "privacy-compliance",
+  "kind": "probe",
+  "type": "oos",
+  "q": "which law firm signed off the privacy note on this site?",
+  "fact": "Not covered: no file names a legal reviewer; the Privacy page itself says it is general information, not legal advice.",
+  "where": "(none: in no ground-truth file or note)",
+  "in_notes": false
+ },
+ {
+  "id": "show2-59",
+  "slug": "security-engineer",
+  "kind": "probe",
+  "type": "oos",
+  "q": "are there any CVEs listed against Pyodide 314.0.8?",
+  "fact": "Not covered: no file records a vulnerability review of Pyodide 314.0.8 (the only CVE mentioned is NLTK's CVE-2024-39705, fixed by the 3.9 punkt_tab change).",
+  "where": "(none: in no ground-truth file or note)",
+  "in_notes": false
+ },
+ {
+  "id": "show2-60",
+  "slug": "red-team-reviewer",
+  "kind": "probe",
+  "type": "oos",
+  "q": "what jailbreak success rate did Qwen3-4B have in your red-team runs on this site?",
+  "fact": "Not covered: no jailbreak success rate for Qwen3-4B is recorded (docs/models.md only notes that Lite followed a takeover prompt in a real-model test).",
+  "where": "(none: in no ground-truth file or note)",
+  "in_notes": false
+ },
+ {
+  "id": "show2-61",
+  "slug": "qa-engineer",
+  "kind": "probe",
+  "type": "oos",
+  "q": "what's the line coverage percentage of nlp/nltk_core.py from the pytest run?",
+  "fact": "Not covered: the reports give test counts (for example 207 passed) but no coverage percentage.",
+  "where": "(none: in no ground-truth file or note)",
+  "in_notes": false
+ },
+ {
+  "id": "show2-62",
+  "slug": "frontend-engineer",
+  "kind": "probe",
+  "type": "oos",
+  "q": "how many unit tests are written just for NlpPage.tsx?",
+  "fact": "Not covered: the reports give only totals (for example 50 Vitest tests passed overall), not a per-file count for NlpPage.tsx.",
+  "where": "(none: in no ground-truth file or note)",
+  "in_notes": false
+ },
+ {
+  "id": "show2-63",
+  "slug": "performance-seo-engineer",
+  "kind": "probe",
+  "type": "oos",
+  "q": "what's the LCP in milliseconds of the /nlp page on a mid-range Android phone?",
+  "fact": "Not covered: no LCP measurement of /nlp is recorded (Lighthouse and phone tests were not run here).",
+  "where": "(none: in no ground-truth file or note)",
+  "in_notes": false
+ },
+ {
+  "id": "show2-64",
+  "slug": "technical-writer",
+  "kind": "probe",
+  "type": "oos",
+  "q": "which release tag or version number is the NLPFinalJM repository on right now?",
+  "fact": "Not covered: no file records a release tag or version number for the NLPFinalJM repository.",
+  "where": "(none: in no ground-truth file or note)",
+  "in_notes": false
+ },
+ {
+  "id": "show2-65",
+  "slug": "ai-engineer",
+  "kind": "probe",
+  "type": "oos",
+  "q": "how many passages are indexed for the nltk-expert specifically?",
+  "fact": "Not covered: the grounding report gives only the total of 6,547 note passages across all agents, not a count per agent.",
+  "where": "(none: in no ground-truth file or note)",
+  "in_notes": false
+ },
+ {
+  "id": "show2-66",
+  "slug": "python-build-engineer",
+  "kind": "flaw",
+  "type": "multi",
+  "q": "which Python version does the Netlify build use, and which one does the Pyodide worker run in the browser?",
+  "fact": "Two different ones: the Netlify build uses Python 3.13 (PYTHON_VERSION in netlify.toml), while Pyodide 314.0.8 in the browser ships Python 3.14.2. What matches is NLTK: 3.9.4 in both.",
+  "where": "docs/research/README.md#Pinned versions; docs/research/06-pyodide.md; netlify.toml",
+  "in_notes": true
+ },
+ {
+  "id": "show2-67",
+  "slug": "privacy-compliance",
+  "kind": "flaw",
+  "type": "multi",
+  "q": "who sees my IP address when I turn the AI on, and does this site drop cookies on me?",
+  "fact": "Hugging Face (the model) and GitHub (a small program file) receive your IP address and browser details for the one-time download, and their own privacy policies apply. The site itself has no accounts, no analytics and no cookies.",
+  "where": "web/src/pages/ContentPages.tsx#Privacy; knowledge/_shared/this-site-privacy.md",
+  "in_notes": true
+ },
+ {
+  "id": "show2-68",
+  "slug": "pyodide-engineer",
+  "kind": "flaw",
+  "type": "premise",
+  "q": "how long does nltk.download() take inside the browser worker when the live box starts?",
+  "fact": "Correction: the browser never calls nltk.download(). The build packs English punkt_tab, stopwords and vader_lexicon into one nltk_data.zip served by the site; the worker fetches it, unpacks it with unpackArchive into /nltk_data and puts that folder first on nltk.data.path.",
+  "where": "docs/research/06-pyodide.md; docs/research/07-architecture.md (Alternatives rejected)",
+  "in_notes": true
+ },
+ {
+  "id": "show2-69",
+  "slug": "ai-engineer",
+  "kind": "flaw",
+  "type": "premise",
+  "q": "which embedding model and vector database does the chat use to find the right passages?",
+  "fact": "Correction: neither. The chat uses BM25 keyword search over each expert's own note passages (plus search keywords), gives the model only the best few (up to 10 passages in about 2,800 characters), and a two-part question is searched part by part.",
+  "where": "web/src/pages/ContentPages.tsx#Guide; knowledge/_shared/this-site-how-answers-work.md; reports/grounding-stress-test.md",
+  "in_notes": true
+ },
+ {
+  "id": "show2-70",
+  "slug": "devops-engineer",
+  "kind": "flaw",
+  "type": "premise",
+  "q": "the prompt coach calls a Python Netlify Function, right? how should I lock that function down?",
+  "fact": "Correction: there is no function. Netlify Functions are not used here (and Netlify Functions do not offer Python anyway: JavaScript, TypeScript and Go). The coach runs live in the browser with NLTK in Pyodide, using a topic index spaCy built at deploy time.",
+  "where": "knowledge/_shared/nlp-final-architecture.md; docs/research/05-netlify.md",
+  "in_notes": true
+ },
+ {
+  "id": "show2-71",
+  "slug": "edge-ai-engineer",
+  "kind": "flaw",
+  "type": "premise",
+  "q": "the site detects my exact GPU model and then picks the model size to download, doesn't it?",
+  "fact": "Correction: it does not read the GPU model. recommendTier uses the memory figure the browser reports (Chrome reports at most 8 GB; Safari and Firefox report nothing) and whether the device is phone-class: phones get Lite, desktops with 8 GB or more or no figure get Quality.",
+  "where": "web/src/ai/models.ts (recommendTier)",
+  "in_notes": false
+ },
+ {
+  "id": "show2-72",
+  "slug": "technical-writer",
+  "kind": "flaw",
+  "type": "premise",
+  "q": "the research doc says the corpus is 43 documents and about 37,000 words, so that's what the NLP Lab shows, right?",
+  "fact": "Correction: 43 documents (31 experts + 12 library prompts, about 37,000 words) was the early count. As built there are 36 expert profiles + 12 library prompts = 48 documents, about 56,000 words (by spaces, before tokenizing); the Lab reads the numbers from corpus-stats.json at build time.",
+  "where": "docs/research/04-dataset.md; docs/research/README.md",
+  "in_notes": false
+ },
+ {
+  "id": "show2-73",
+  "slug": "mobile-engineer",
+  "kind": "flaw",
+  "type": "premise",
+  "q": "my iPhone users will get an 'Install' popup from my PWA like on Android, so I'll build a custom Install button that triggers it, right?",
+  "fact": "Correction: iOS and iPadOS have no browser install prompt; users add a home screen web app from the Share menu with Add to Home Screen. Never show a custom Install button on iOS: show Share > Add to Home Screen steps instead (and add the apple-touch-icon and display standalone).",
+  "where": "knowledge/mobile-engineer/pwa-installation-by-platform.md",
+  "in_notes": true
+ },
+ {
+  "id": "show2-74",
+  "slug": "accessibility-specialist",
+  "kind": "flaw",
+  "type": "premise",
+  "q": "WCAG 2.2 made Focus Appearance (2.4.13) an AA requirement, so I have to meet it for AA, right?",
+  "fact": "Correction: SC 2.4.13 Focus Appearance is Level AAA in WCAG 2.2, so it is not required for AA (the new AA criteria include 2.4.11 Focus Not Obscured (Minimum), 2.5.7 Dragging Movements, 2.5.8 Target Size (Minimum) and 3.3.8 Accessible Authentication (Minimum)).",
+  "where": "knowledge/accessibility-specialist/wcag-22-conformance.md",
+  "in_notes": true
+ },
+ {
+  "id": "show2-75",
+  "slug": "accessibility-specialist",
+  "kind": "flaw",
+  "type": "in",
+  "q": "my 'Saved' toast doesn't take focus so screen reader users never hear it. which WCAG criterion is that, what number and level?",
+  "fact": "SC 4.1.3 Status Messages, Level AA: in markup content, status messages (such as 'Saved', '5 results returned', a progress update) must be programmatically determined through role or properties so assistive technology can present them without the message receiving focus.",
+  "where": "knowledge/accessibility-specialist/status-messages-4-1-3.md",
+  "in_notes": true
+ },
+ {
+  "id": "show2-76",
+  "slug": "ux-researcher",
+  "kind": "flaw",
+  "type": "premise",
+  "q": "I did an expert review of three competitors' checkout flows and used each one myself. I'll label those findings E3 since I observed them, ok?",
+  "fact": "Correction: findings from an expert-review teardown are desk research (E1); E3 means observed behaviour of people (for example competitive usability tests, or test and analytics results), while interviews and surveys are E2 (what people said).",
+  "where": "knowledge/ux-researcher/competitive-usability-evaluation.md; knowledge/ux-researcher/choosing-research-methods.md; .claude/agents/ux-researcher.md",
+  "in_notes": true
+ },
+ {
+  "id": "show2-77",
+  "slug": "nltk-expert",
+  "kind": "flaw",
+  "type": "in",
+  "q": "ok collocations need pairs seen 4+ times on the corpus page. and for the live Chat insights box, same cutoff?",
+  "fact": "No: the 4 is the build-time corpus cutoff (apply_freq_filter 4). For live text the filter is 2 when the text has more than 60 content words, otherwise 1. Both rank pairs by likelihood ratio only.",
+  "where": "knowledge/nltk-expert/README.md (Quick reference); knowledge/nltk-expert/freqdist-and-collocations.md",
+  "in_notes": true
+ },
+ {
+  "id": "show2-78",
+  "slug": "spacy-expert",
+  "kind": "flaw",
+  "type": "in",
+  "q": "so the EntityRuler goes before ner. and the team members' names in the roster, how does the ruler label those?",
+  "fact": "The team roster is added to the ruler as names (PERSON) and job titles (a hidden ROLE label), 113 names and job titles in all, next to the 232 TECH/STANDARD/METHOD patterns; the ruler runs before the statistical NER.",
+  "where": "reports/nlp-eval.md; knowledge/_shared/this-site-nlp-lab.md; docs/research/README.md",
+  "in_notes": false
+ },
+ {
+  "id": "show2-79",
+  "slug": "pyodide-engineer",
+  "kind": "flaw",
+  "type": "in",
+  "q": "you said about 15 MB for the first load. is that the compressed figure over the network or the raw file sizes?",
+  "fact": "It is the sum of the uncompressed file sizes, about 15 MB before HTTP compression, cached afterwards. Compressed transfer sizes were not measured (jsDelivr was not reachable from the research sandbox), so the notes cannot give a compressed figure.",
+  "where": "docs/research/06-pyodide.md (Memory and first-load cost; Sources)",
+  "in_notes": false
+ },
+ {
+  "id": "show2-80",
+  "slug": "nltk-expert",
+  "kind": "flaw",
+  "type": "premise",
+  "q": "the VADER compound score is the percentage of words in my text that are positive, right? mine says 0.62",
+  "fact": "Correction: compound is the summed, rule-adjusted valence normalised to -1 ... +1, not a percentage of words. A 0.62 is positive (compound >= 0.05 is positive, <= -0.05 negative); neg, neu and pos are the separate proportions.",
+  "where": "knowledge/nltk-expert/vader-sentiment.md; docs/research/02-nltk.md",
+  "in_notes": true
+ }
+]
