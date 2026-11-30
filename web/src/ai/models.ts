@@ -51,4 +51,6 @@ export function recommendTier(memGb: number | undefined, mobile: boolean): TierI
 // systemChars holds safety rule + persona + rules + task; inputChars is the longest message the model reads in full.
 // The chat box uses inputChars too, so nothing is ever cut silently (tested in build-team.test.ts).
 export const CONTEXT_TOKENS = 4_096;
-export const BUDGET = { systemChars: 2_800, historyChars: 2_000, inputChars: 4_000, maxTokens: 700 } as const;
+// knowledgeChars: the numbered sources added to a grounded answer's system prompt (kb.ts pick()); experts in a team
+// get expertKnowledgeChars. systemChars still caps everything before the sources.
+export const BUDGET = { systemChars: 2_800, knowledgeChars: 1_700, expertKnowledgeChars: 1_200, historyChars: 2_000, inputChars: 4_000, maxTokens: 700 } as const;

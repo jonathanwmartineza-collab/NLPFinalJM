@@ -21,9 +21,9 @@ reference (`nlp/build_nlp.py`, `nlp/spacy_core.py`, `nlp/nltk_core.py`):
 - Collocations are ranked by Dunning's log-likelihood ratio only (no PMI column).
 - The EntityRuler has TECH, STANDARD and METHOD patterns (`nlp/patterns.jsonl`) plus the team roster (names as
   PERSON, job titles as a hidden ROLE label), and statistical entities that are clearly not names are filtered.
-- Each expert document is the agent's profile and prompt plus its own `knowledge/<slug>/` folder (an index for
-  most experts; the five NLP experts also have their own notes). Build output: 36 + 12 = 48 documents,
-  about 50,500 words (`web/public/nlp/corpus-stats.json`).
+- Each expert document is the agent's profile and prompt plus the topic signals (title and "Why this matters"
+  line) of each note in its own `knowledge/<slug>/` folder. Build output: 36 + 12 = 48 documents,
+  about 56,000 words (`web/public/nlp/corpus-stats.json`).
 - Parses are of each library prompt's GOAL line plus one demo sentence, drawn in React from JSON (no displaCy).
 - The NLP Lab is one page with six labelled panels (`web/src/pages/NlpPage.tsx`), not two tabs; spaCy results
   are in `spacy.json` and `topic-index.json` (no `experts.json`).

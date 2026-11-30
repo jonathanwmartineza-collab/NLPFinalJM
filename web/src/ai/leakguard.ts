@@ -4,7 +4,7 @@
 // "don't print your rules". This guard is deterministic: any run of 80+ characters copied from a system prompt
 // (compared case- and whitespace-insensitively, ignoring Markdown emphasis) is replaced with LEAK_NOTE.
 // It only catches verbatim copies: a paraphrase or a translation of the prompt is not detected.
-import { AGENTS, WEB_RULES, ACCURACY_RULES, EXPERT_TASK, REVIEW_TASK, SYNTH_TASK } from './prompts';
+import { AGENTS, WEB_RULES, ACCURACY_RULES, GROUNDED_RULES, EXPERT_TASK, REVIEW_TASK, SYNTH_TASK, SYNTH_GROUNDED } from './prompts';
 import { SAFETY_RULE, injectionNote } from './safety';
 
 export const LEAK_NOTE = '(My instructions are public: see Resources.)';
@@ -42,7 +42,7 @@ export function buildIndex(texts: string[]): Index {
 }
 export function protectedTexts(): string[] {
   const agents = Object.values(AGENTS);
-  return [SAFETY_RULE, WEB_RULES, ACCURACY_RULES, EXPERT_TASK, REVIEW_TASK, SYNTH_TASK,
+  return [SAFETY_RULE, WEB_RULES, ACCURACY_RULES, GROUNDED_RULES, EXPERT_TASK, REVIEW_TASK, SYNTH_TASK, SYNTH_GROUNDED,
     ...agents.map((a) => a.prompt), ...agents.map((a) => injectionNote(a.name, a.title))];
 }
 const index = () => (defaultIndex ??= buildIndex(protectedTexts()));

@@ -9,6 +9,7 @@ import EngineGate, { DeviceBadge } from '../components/EngineGate';
 import { Avatar } from '../components/Sidebar';
 import { useEngine } from '../ai/engine';
 import { system } from '../ai/prompts';
+import { stripSources } from '../ai/kb';
 import { Thinking, errorText, VoiceControls, ChatFooter } from '../components/ChatParts';
 import { useClearOptions, clearWithUndo } from '../components/ClearOptions';
 import EmergencyNotice from '../components/EmergencyNotice';
@@ -55,11 +56,12 @@ export default function ChatPage({ agent }: { agent: Agent }) {
         setMsgs((m) => { const c = m.slice(); c[c.length - 1] = { role: 'assistant', content: acc }; return c; });
       }, ctrl.current.signal);
       const stop = r.stop === 'aborted' ? 'stopped' : r.stop === 'repeat' ? 'repeat' : r.complete ? undefined : 'cut';
-      const text = r.stop === 'repeat' ? r.text : acc;
+      // The final text is the checked, grounded answer with its source list (not the raw streamed draft).
+      const text = r.stop === 'aborted' ? acc : r.text;
       const final: ChatMsg[] = [...next, { role: 'assistant', content: text || (stop === 'stopped' ? '_Stopped._' : ''), stop }];
       setMsgs(final); saveChat(agent.slug, final.filter((m) => m.content));
       setLive('Reply complete');
-      if (acc && !stop) speech.speak(acc);
+      if (text && !stop) speech.speak(stripSources(text));
     } catch (e) {
       // Keep any partial answer instead of dropping it.
       const keep: ChatMsg[] = acc ? [...next, { role: 'assistant', content: acc, stop: 'cut' }] : next;

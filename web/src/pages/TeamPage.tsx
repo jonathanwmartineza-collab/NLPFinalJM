@@ -1,7 +1,8 @@
 import { AgreementInline } from '../nlp/ui';
 import { useEffect, useRef, useState } from 'react';
 import type { Team } from '../lib/types';
-import { streamModel, ApiError } from '../lib/api';
+import { streamModel, ApiError, NOT_COVERED_START } from '../lib/api';
+import { stripSources } from '../ai/kb';
 
 // A stalled, unloaded or switched-off AI fails every later step too, so the turn stops at once with its message
 // instead of trying each remaining expert in turn (each would wait for its own stall timeout).
@@ -99,7 +100,7 @@ export default function TeamPage({ team }: { team: Team }) {
       if (plan.stakes.length) {
         setChips((cs) => [...cs, { slug: 'red-team-reviewer', state: 'thinking' }]); setPhase('Yusra is stress-testing the answers');
         try {
-          const rv = await streamModel({ mode: 'review', question: q, contributions: contribs.map((x) => ({ slug: x.slug, text: x.text.slice(0, 6000) })), context, runToken: token }, () => {}, c.signal);
+          const rv = await streamModel({ mode: 'review', question: q, contributions: contribs.filter((x) => !x.text.startsWith(NOT_COVERED_START)).map((x) => ({ slug: x.slug, text: x.text.slice(0, 6000) })), context, runToken: token }, () => {}, c.signal);
           if (rv.text) { inputs.push({ slug: 'red-team-reviewer', text: rv.text }); setChip('red-team-reviewer', 'done'); } else setChip('red-team-reviewer', 'failed');
         } catch (err) { setChip('red-team-reviewer', 'failed'); if (engineDown(err)) throw err; }
       }
@@ -107,9 +108,9 @@ export default function TeamPage({ team }: { team: Team }) {
       let acc = '';
       const s = await streamModel({ mode: 'synth', question: q, contributions: inputs.map((x) => ({ slug: x.slug, text: x.text.slice(0, 6000) })), context, runToken: token }, (t) => { acc += t; setDraft(acc); }, c.signal);
       const failed = plan.experts.length - contribs.length;
-      const turn: Turn = { q, answer: s.stop === 'repeat' ? s.text : acc, contributions: inputs, failed, note: plan.fallback ? 'The routing plan could not be read, so a default panel answered.' : undefined, stop: s.complete ? undefined : s.stop === 'aborted' ? 'stopped' : s.stop === 'repeat' ? 'repeat' : 'cut' };
+      const turn: Turn = { q, answer: s.stop === 'aborted' ? acc : s.text, contributions: inputs, failed, note: plan.fallback ? 'The routing plan could not be read, so a default panel answered.' : undefined, stop: s.complete ? undefined : s.stop === 'aborted' ? 'stopped' : s.stop === 'repeat' ? 'repeat' : 'cut' };
       const next = [...turns, turn]; setTurns(next); persist(next); setDraft(''); setChips([]);
-      setLive('Reply complete'); if (acc && s.complete) speech.speak(acc);
+      setLive('Reply complete'); if (s.text && s.complete) speech.speak(stripSources(s.text));
     } catch (e) {
       if ((e as Error).name === 'AbortError') { setErr('Stopped.'); }
       else { setErr(errorText(e)); }

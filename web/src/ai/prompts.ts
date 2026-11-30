@@ -13,6 +13,16 @@ export const WEB_RULES = `Rules: Answer in clear Markdown. Lead with the answer,
 // Fixes for weak answers seen in real-model tests: invented citations, false premises, wrong percentages, broken code.
 export const ACCURACY_RULES = `Accuracy: never invent sources, studies, DOIs, links, quotes or numbers, not even as "hypothetical" examples: say you can't check sources offline and suggest where to look. If a question rests on a false or doubtful premise, say so first. For percentages and maths, show the formula with the numbers and check it. Code must be complete and compile.`;
 
+// Grounded mode (every expert and team answer): the model may only use the numbered sources the app picked.
+export const GROUNDED_RULES = `Grounding: answer ONLY with facts from the numbered sources below, never from memory. Put the source number in square brackets after each sentence that uses it, like [1] or [2]. If the sources do not answer the question, reply only: "My sources don't cover that." If the question assumes something the sources contradict, say so first. Never write links, names, numbers, studies or quotes that are not in the sources. For maths, show the formula with the numbers.`;
+
+/** System prompt for a grounded answer: safety, persona, rules, task, then the picked sources (see kb.ts pick()). */
+export const groundedSystem = (slug: string, sourcesBlock: string, task = '') => {
+  const a = getAgent(slug);
+  const head = [SAFETY_RULE, a?.prompt ?? `You are a helpful product expert at ${STUDIO_NAME}.`, WEB_RULES, GROUNDED_RULES, task].filter(Boolean).join('\n');
+  return `${head}\nSources:\n${sourcesBlock}`;
+};
+
 export const system = (slug: string, task = '') => {
   const a = getAgent(slug);
   // Safety comes first so no length limit can ever cut it off; the persona follows, then the rules and the task.
@@ -22,6 +32,8 @@ export const system = (slug: string, task = '') => {
 export const EXPERT_TASK = `Task: you are one of a few experts answering a team question. Answer only from your specialty in at most 130 words: your top recommendation first, then 2–3 bullet points.`;
 export const REVIEW_TASK = `Task: red-team review. In at most 100 words list real risks or mistakes in the experts' answers (wrong facts, risky advice, missing legal or safety caveats) and any point where experts disagree. If none, say "No blockers."`;
 export const SYNTH_TASK = `Task: combine the expert answers into one answer for the visitor with these bold headings: **Recommendation**, **Why**, **Risks**, **Next steps**. At most 250 words. If experts disagree, say so plainly under **Why** (name who recommends what) before you choose, and give the reason. Cover every angle the visitor asked for. Only use what the experts said.`;
+/** Added to SYNTH_TASK in grounded mode: the expert answers carry source numbers that the app turns into links. */
+export const SYNTH_GROUNDED = `Keep the source numbers in square brackets, like [3], after every fact you take from an expert answer. Add no fact that has no source number. The reviewer's notes may only point out problems in the expert answers.`;
 
 export const SPEC_TASK = `You write website content as JSON for a page builder. Reply with ONE JSON object only, no other text.
 Fields: "title" (≤6 words), "tagline" (1 sentence), "palette" (one of ${PALETTES.join(', ')}), "cta" (button text, ≤4 words), "theme" (photos to show, one of ${THEMES.join(', ')}), "sections" (4–6 items).

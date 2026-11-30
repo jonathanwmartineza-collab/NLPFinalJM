@@ -10,8 +10,18 @@ Read this index first, then the notes that fit the task. Name the notes you used
 ## Notes
 - [Rendering model output safely (OWASP XSS Prevention)](xss-safe-rendering.md): when adding a block, field or link to the Studio renderer
 - [JSON Schema validation keywords for model-filled specs](json-schema-for-small-models.md): when changing the Studio schema or WebLLM JSON mode
+- [Landmark regions for generated page templates](aria-landmark-regions.md): when choosing wrapper elements and labels for page blocks.
+- [Heading ranks and page structure for generated pages](heading-structure.md): when deciding heading levels for generated blocks.
+- [Labelling form controls in generated contact and signup blocks](form-labels.md): when building contact, signup or booking form blocks.
+- [The JSON standard (RFC 8259) and what it means for model output](json-rfc8259.md): when parsing or repairing model JSON output.
+- [JSON Schema object keywords: closing schemas and required fields](json-schema-object-keywords.md): when closing schemas, setting required fields or handling nulls.
+- [The viewport meta element for mobile-ready generated pages](viewport-meta.md): when generated pages look tiny or zoomed out on phones.
+- [Light and dark themes with prefers-color-scheme](prefers-color-scheme.md): when adding light and dark themes to generated pages.
+- [Respecting prefers-reduced-motion in generated pages](prefers-reduced-motion.md): when adding animation or transitions to page blocks.
+- [Accessible data tables for schedule, pricing and comparison blocks](accessible-data-tables.md): when rendering schedule, pricing or comparison tables.
+- [Text alternatives for images in generated pages](image-text-alternatives.md): when image blocks need alt text rules.
 - [WebLLM: on-device models in the browser](../_shared/webllm-on-device.md)
 - [One-shot prompting](../_shared/one-shot-prompting.md)
 - [Web and LLM application security](../_shared/llm-and-web-security.md)
 
-Maintained by the knowledge-curator (source-notes skill). Last reviewed 2026-11-28.
+Maintained by the knowledge-curator (source-notes skill). Last reviewed 2026-11-30.

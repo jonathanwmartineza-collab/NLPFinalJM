@@ -15,7 +15,17 @@ Read this index first, then the notes that fit the task. Name the notes you used
 - [Loading Pyodide 314.0.8 in a module Web Worker](loading-and-worker.md): version facts, CDN files, loadPyodide options, worker shape, startup sequence. Read before writing the worker.
 - [Pyodide packages, file system and JS/Python conversion](packages-fs-ffi.md): package list, loadPackage, MEMFS, unpackArchive, toJs/to_js. Read when wiring data and results.
 - [Pyodide on this site: CSP, download size and pitfalls](csp-size-and-pitfalls.md): current site CSP, required changes, size, test tips, checklist. Read before shipping.
+- [Interrupting long-running Python in Pyodide](interrupting-execution.md): Stopping long Python runs: interrupt buffer, SIGINT and limits.
+- [Redirecting stdin, stdout and stderr in Pyodide](redirecting-standard-streams.md): Controlling Python stdin, stdout and stderr inside Pyodide.
+- [What standard Python can and cannot do inside Pyodide](python-compatibility-limits.md): Which standard-library modules are missing or broken in Pyodide.
+- [Shipping your own Python code into Pyodide](loading-custom-python-code.md): Getting your own Python module or archive into Pyodide.
+- [micropip: installing extra Python packages inside Pyodide](micropip-api.md): Installing extra packages with micropip: sources, options, lock files.
+- [Using Pyodide with bundlers such as Vite](working-with-bundlers.md): CDN versus bundled Pyodide with Vite or webpack.
+- [Network requests from Python in Pyodide: pyfetch, pyxhr and open_url](pyodide-http-pyfetch.md): Network requests from Python in Pyodide: pyfetch, pyxhr, open_url.
+- [SharedArrayBuffer and cross-origin isolation](sharedarraybuffer-cross-origin-isolation.md): When shared memory is allowed: cross-origin isolation rules.
+- [Getting started: how Python runs in a browser with Pyodide](getting-started-pyodide.md): Can Python run in a browser? loadPyodide, runPython, globals.
+- [Web Workers: messaging, termination, errors and CSP](using-web-workers.md): Worker messaging, terminate, errors and worker CSP rules.
 - [NLP final architecture](../_shared/nlp-final-architecture.md): where each part runs, file map, owners.
 - [Web and LLM application security](../_shared/llm-and-web-security.md)
 
-Maintained by the knowledge-curator (source-notes skill). Last reviewed 2026-11-28.
+Maintained by the knowledge-curator (source-notes skill). Last reviewed 2026-11-30.

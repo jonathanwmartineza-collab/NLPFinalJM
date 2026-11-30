@@ -15,6 +15,16 @@ Read this index first, then the notes that fit the task. Name the notes you used
 - [VADER sentiment in NLTK](vader-sentiment.md): API, the four scores, thresholds, rules, reference sentences, limits. Read for the sentiment panel and live box.
 - [FreqDist and bigram collocations in NLTK](freqdist-and-collocations.md): counting, filters, PMI vs likelihood ratio, JSON shape. Read for top words and word pairs.
 - [Stemming vs lemmatization, and how the live topic matching uses them](stemming-and-topic-matching.md): `PorterStemmer` stems vs spaCy lemmas, how the live coach matches topics, the over-stemming guard, routing evaluation. Read for search, matching and routing questions.
+- [NLTK association measures for collocations (nltk.metrics.association)](association-measures-api.md): Which score ranks collocations: PMI, likelihood ratio, chi-square, t, Dice.
+- [Chunking, IOB tags and named entities in NLTK (NLTK book chapter 7)](chunking-and-named-entities-in-nltk.md): Noun-phrase chunking, IOB tags, ne_chunk entity types, chunker scores.
+- [NLTK corpora, corpus readers, ConditionalFreqDist and the stopwords list (NLTK book chapter 2)](corpora-and-conditional-freqdist.md): Which corpora NLTK has, corpus reader API, ConditionalFreqDist, stopword share.
+- [N-gram language models in NLTK (nltk.lm): padding, vocabulary, scores, perplexity](ngram-language-models-nltk-lm.md): N-gram language models in NLTK, <UNK>, smoothing classes and perplexity.
+- [Tokens, types, lexical diversity and frequency in the NLTK book (chapter 1)](nltk-book-ch01-tokens-types.md): Tokens vs types, lexical diversity, FreqDist and collocation basics with book numbers.
+- [Part-of-speech tagging in NLTK: tagsets, n-gram taggers, backoff and accuracy (NLTK book chapter 5)](pos-tagging-and-taggers.md): POS tags, universal tagset, n-gram taggers, backoff and tagger accuracy.
+- [Processing raw text in NLTK: Unicode, regex tokenizing, stemmers, lemmatiser, segmentation (NLTK book chapter 3)](raw-text-regex-and-normalisation.md): Cleaning raw text: Unicode, regex tokenizing, Porter vs Lancaster, lemmatiser.
+- [Text classification in NLTK: features, Naive Bayes, decision trees and evaluation (NLTK book chapter 6)](text-classification-in-nltk.md): Building and evaluating an NLTK classifier (Naive Bayes, decision tree, P/R/F).
+- [NLTK TweetTokenizer for casual and social-media text (nltk.tokenize.casual)](tweet-tokenizer-casual.md): Tokenizing chatty text with emoticons, hashtags, handles or stretched words.
+- [WordNet in NLTK: synsets, relations, similarity and morphy](wordnet-in-nltk.md): Synonyms, word senses, WordNet relations, similarity scores or morphy.
 - [NLP final architecture](../_shared/nlp-final-architecture.md): where each part runs, file map, owners.
 
-Maintained by the knowledge-curator (source-notes skill). Last reviewed 2026-11-28.
+Maintained by the knowledge-curator (source-notes skill). Last reviewed 2026-11-30.

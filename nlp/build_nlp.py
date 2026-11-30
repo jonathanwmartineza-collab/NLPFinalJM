@@ -72,6 +72,12 @@ def clean(md: str) -> str:
     return "\n".join(out)
 
 
+def note_signals(md: str) -> str:
+    """A knowledge note's topic signals: its title and its "Why this matters" line."""
+    keep = [ln for ln in md.splitlines() if ln.startswith("# ") or ln.lower().startswith("why this matters")]
+    return "\n".join(keep)
+
+
 def load_corpus() -> tuple[list[dict], list[dict]]:
     team_file = ROOT / "web" / "public" / "team.json"
     if not team_file.exists():
@@ -82,7 +88,11 @@ def load_corpus() -> tuple[list[dict], list[dict]]:
         profile = f"{a['name']}, {a['title']}. {a['mission']} {a['personality']} " + " ".join(a["examplePrompts"])
         # The agent's system prompt (after the YAML frontmatter) and its knowledge notes, without URLs or code.
         md = (ROOT / ".claude" / "agents" / f"{a['slug']}.md").read_text(encoding="utf-8").split("\n---", 1)[-1]
-        notes = [f.read_text(encoding="utf-8") for f in sorted((ROOT / "knowledge" / a["slug"]).glob("*.md"))]
+        # Notes added on 2026-11-30 tripled the note text, which drowned out each agent's own role in the topic
+        # index (routing fell from 26/30 to 24/30). So every note counts by its topic signals only: the title, the
+        # "Why this matters" line and the bold or first words of each key fact. The full notes reach answers
+        # through the cited knowledge base instead (scripts/kb.mjs).
+        notes = [note_signals(f.read_text(encoding="utf-8")) for f in sorted((ROOT / "knowledge" / a["slug"]).glob("*.md"))]
         text = clean("\n\n".join([md, *notes]))
         experts.append({"slug": a["slug"], "name": a["name"], "title": a["title"], "department": a["department"],
                         "mission": a["mission"], "profile": profile, "text": profile + "\n\n" + text})

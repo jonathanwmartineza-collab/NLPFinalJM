@@ -1,6 +1,6 @@
 # Quality gates
 
-Run: 2026-11-28T05:57Z on commit 7a01bde
+Run: 2026-11-30T13:22Z on commit ad76c75
 
 ## Team validation: PASS
 
@@ -14,8 +14,8 @@ validate-team: 36 agents OK, 49 skills present, descriptions 11309 chars
 ```
 $ bash -c node scripts/build-team.mjs && node scripts/stamp-version.mjs
 validate-team: 36 agents OK, 49 skills present, descriptions 11309 chars
-build-team: 36 agents, 12 library prompts; largest lite prompt 1197 chars
-version.json → 7a01bde (local)
+build-team: 36 agents, 12 library prompts; largest lite prompt 1197 chars; knowledge base 26668 cited passages (fewest 175 per agent)
+version.json → ad76c75 (local)
 ```
 
 ## Skills check: PASS
@@ -29,7 +29,7 @@ check-skills: 49 skills OK
 
 ```
 $ python3 nlp/build_nlp.py
-build_nlp: OK 48 documents, 50871 words, 1685 topic phrases, 9.2 s; spacy.json 47 KB, topic-index.json 196 KB, nltk.json 19 KB, nltk_data.zip 187 KB
+build_nlp: OK 48 documents, 56072 words, 1640 topic phrases, 8.9 s; spacy.json 47 KB, topic-index.json 197 KB, nltk.json 19 KB, nltk_data.zip 187 KB
 ```
 
 ## NLP tests (pytest: NLTK core, spaCy gold, build output): PASS
@@ -37,10 +37,10 @@ build_nlp: OK 48 documents, 50871 words, 1685 topic phrases, 9.2 s; spacy.json 4
 ```
 $ python3 -m pytest -q tests/python
 ........................................................................ [ 31%]
-........................................................................ [ 63%]
+........................................................................ [ 62%]
 ........................................................................ [ 94%]
-............                                                             [100%]
-228 passed in 1.08s
+.............                                                            [100%]
+229 passed in 1.05s
 ```
 
 ## Type check: PASS
@@ -55,16 +55,16 @@ $ npx tsc -p tsconfig.json --noEmit
 ```
 $ npx vitest run
 
- RUN  v5.1.1 /home/user/nlpfinaljm
+ RUN  v5.1.1 /home/user/nlpfinal
 
 
- Test Files  11 passed (11)
-      Tests  73 passed (73)
-   Start at  05:57:36
-   Duration  2.54s (tests 78%, import 17%, transform 4%, worker 1%)
+ Test Files  12 passed (12)
+      Tests  84 passed (84)
+   Start at  13:22:25
+   Duration  2.18s (tests 76%, import 19%, transform 4%, worker 1%)
 
-    Isolate  11 workers spawned · ~111ms startup each (spawn + environment, per file)
-             at least ~297ms faster with isolate: false — reuses workers across files instead of one per file
+    Isolate  12 workers spawned · ~100ms startup each (spawn + environment, per file)
+             at least ~300ms faster with isolate: false — reuses workers across files instead of one per file
 ```
 
 ## Production build: PASS
@@ -76,8 +76,8 @@ computing gzip size...
 web/dist/assets/nltk.worker-XyE1pPJT.js      2.55 kB
 web/dist/index.html                          2.62 kB │ gzip:     1.20 kB
 web/dist/assets/worker-HJiqo6PJ.js       6,124.96 kB
-web/dist/assets/index-BEkH9lvi.css          44.77 kB │ gzip:     9.58 kB
-web/dist/assets/index-CJuc22Tm.js          666.65 kB │ gzip:   211.48 kB
+web/dist/assets/index-0iaMon47.css          46.31 kB │ gzip:     9.90 kB
+web/dist/assets/index-DrTacsv-.js          684.45 kB │ gzip:   218.25 kB
 web/dist/assets/lib-DbM4P1Ls.js          6,139.64 kB │ gzip: 2,194.24 kB
 
 [plugin builtin:vite-reporter] 
@@ -85,14 +85,14 @@ web/dist/assets/lib-DbM4P1Ls.js          6,139.64 kB │ gzip: 2,194.24 kB
 - Using dynamic import() to code-split the application
 - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-✓ built in 1.38s
+✓ built in 1.39s
 ```
 
 ## Initial JS budget (<= 250 KB gzip, WebLLM lazy): PASS
 
 ```
 $ bash -c f=$(grep -o "assets/index-[^\"]*\.js" web/dist/index.html | head -1); s=$(gzip -c "web/dist/$f" | wc -c); echo "$f gzip $s bytes"; grep -q "web-llm\|CreateWebWorkerMLCEngine" web/dist/index.html && { echo "WebLLM in entry HTML"; exit 1; }; [ "$s" -le 256000 ]
-assets/index-CJuc22Tm.js gzip 209081 bytes
+assets/index-DrTacsv-.js gzip 215741 bytes
 ```
 
 ## End-to-end + axe (Playwright, mock engine): FAIL

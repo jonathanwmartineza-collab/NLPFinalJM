@@ -12,6 +12,7 @@ web/src/ai/_generated/
 web/dist-test/
 web/public/version.json
 web/public/nlp/
+web/public/kb/
 .nltk_data/
 .venv/
 __pycache__/

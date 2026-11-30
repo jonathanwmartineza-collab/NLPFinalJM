@@ -14,7 +14,17 @@ Read this index first, then the notes that fit the task. Name the notes you used
 ## Notes
 - [Running a Python step in the Netlify build](netlify-python-build.md): image, Python version, pip install, netlify.toml, ignore-build gap, limits, troubleshooting. Read before editing netlify.toml or requirements.
 - [Deterministic, loud-failing NLP build scripts](deterministic-build-scripts.md): determinism and fail-loud checklists, zipfile and json facts, model install options, sharing code with the browser. Read before editing the build script.
+- [pip requirements file format](pip-requirements-file-format.md): Editing requirements.txt: syntax, options, wheel URLs, comments.
+- [pip secure installs: hash-checking mode and binary-only installs](pip-secure-installs-hash-checking.md): Adding hashes to requirements or binary-only installs for a safer build.
+- [Wheel platform compatibility tags (cp313, abi3, manylinux)](wheel-platform-compatibility-tags.md): Why pip builds from source or finds no wheel: cp313, manylinux tags.
+- [Python version specifiers: ==, ~=, wildcards and pre-releases](python-version-specifiers.md): Choosing pins: ==, ~=, wildcards, pre-releases, version ordering.
+- [Python venv: creating a clean virtual environment for a local build](python-venv-virtual-environments.md): Running the Python build locally in a clean virtual environment.
+- [Status of Python versions: support phases and end-of-life dates](python-release-status-and-support-dates.md): Choosing a Python version: support phases and end-of-life dates.
+- [pip download: checking wheels for another platform and Python version](pip-download-cross-platform-wheel-check.md): Checking Linux cp313 wheels exist from a laptop before pushing.
+- [Installing spaCy and fixing common install errors](spacy-install-and-troubleshooting.md): spaCy install errors, missing pipeline package, spacy validate.
+- [pip repeatable installs: pinning, freeze, hashes and wheelhouses](pip-repeatable-installs.md): Making installs identical across laptop and Netlify: pinning, freeze.
+- [SOURCE_DATE_EPOCH: reproducible timestamps in build output](source-date-epoch-reproducible-timestamps.md): Keeping build timestamps reproducible in generated JSON or zips.
 - [NLP final architecture](../_shared/nlp-final-architecture.md): where each part runs, file map, owners.
 - [Netlify platform for our apps](../_shared/netlify-platform.md)
 
-Maintained by the knowledge-curator (source-notes skill). Last reviewed 2026-11-28.
+Maintained by the knowledge-curator (source-notes skill). Last reviewed 2026-11-30.

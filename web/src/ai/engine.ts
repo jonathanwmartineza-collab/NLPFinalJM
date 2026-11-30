@@ -26,7 +26,7 @@ export type ChatMessage = { role: 'system' | 'user' | 'assistant'; content: stri
 export type ChatOptions = { maxTokens: number; temperature?: number; json?: string };
 export class EngineError extends Error { constructor(public code: string, message: string) { super(message); } }
 
-const MOCK = import.meta.env.VITE_MOCK_ENGINE === '1';
+const MOCK = import.meta.env?.VITE_MOCK_ENGINE === '1';
 const STALL_MS = 90_000;
 const LOCK = 'brainyapp2-ai-engine';
 const PREF = 'ba2.tier';

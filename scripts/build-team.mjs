@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { rel, listAgents, readFrontmatter, DEPARTMENTS } from './lib.mjs';
+import { buildKb } from './kb.mjs';
 
 try {
   execFileSync(process.execPath, [rel('scripts/validate-team.mjs')], { stdio: 'inherit' });
@@ -126,5 +127,8 @@ for (const file of listAgents()) {
 }
 fs.mkdirSync(rel('web/src/ai/_generated'), { recursive: true });
 fs.writeFileSync(rel('web/src/ai/_generated/agents.json'), JSON.stringify({ studio: { name: studio.studioName }, agents: lite }, null, 1));
+// Grounded answers: one cited-passage file per agent (web/public/kb/<slug>.json), read by web/src/ai/kb.ts.
+const kbCounts = buildKb(Object.keys(lite));
+const kbTotal = Object.values(kbCounts).reduce((a, b) => a + b, 0);
 const sizes = Object.values(lite).map((a) => a.prompt.length);
-console.log(`build-team: ${agents.length} agents, ${library.length} library prompts; largest lite prompt ${Math.max(...sizes)} chars`);
+console.log(`build-team: ${agents.length} agents, ${library.length} library prompts; largest lite prompt ${Math.max(...sizes)} chars; knowledge base ${kbTotal} cited passages (fewest ${Math.min(...Object.values(kbCounts))} per agent)`);

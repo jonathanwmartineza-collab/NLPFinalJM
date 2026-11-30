@@ -36,7 +36,8 @@ describe('team build output', () => {
     }
   });
   it('fits the whole request into a 4,096-token context with margin (≈4 chars/token)', () => {
-    const worst = BUDGET.systemChars / 4 + BUDGET.historyChars / 4 + BUDGET.inputChars / 4 + BUDGET.maxTokens;
+    // System prompt plus the numbered sources block (grounded answers), history, the question and the reply.
+    const worst = (BUDGET.systemChars + BUDGET.knowledgeChars) / 4 + BUDGET.historyChars / 4 + BUDGET.inputChars / 4 + BUDGET.maxTokens;
     expect(worst).toBeLessThanOrEqual(4_096 * 0.85);
     expect(WEB_RULES.length).toBeLessThan(500);
   });

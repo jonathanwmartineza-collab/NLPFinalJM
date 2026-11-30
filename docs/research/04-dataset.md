@@ -20,8 +20,10 @@ user can see in the app.
 | **Total corpus (31 experts + library)** | **43 documents, ~37,000 words** |
 
 When the 5 NLP experts land, the build script recounts automatically. As built, each expert document also
-includes the agent's own `knowledge/<slug>/` folder, and the build reports 48 documents and about 50,500 words
-(whitespace split after cleaning; NLTK finds about 47,000 word tokens in the 36 profiles). The final numbers are written into `web/public/nlp/corpus-stats.json` at build time, and
+includes the topic signals of the agent's own `knowledge/<slug>/` notes (each note's title and "Why this matters"
+line, since 2026-11-30, when the notes grew to about ten more sources per expert), and the build reports 48
+documents and about 56,000 words (whitespace split after cleaning). The full notes, plus official-docs passages in
+`knowledge/_library/`, reach the chat through the cited knowledge base (`scripts/kb.mjs`, `web/src/ai/kb.ts`). The final numbers are written into `web/public/nlp/corpus-stats.json` at build time, and
 the NLP Lab page reads them from there, so the page never shows stale counts.
 
 ### Fields used, per expert
