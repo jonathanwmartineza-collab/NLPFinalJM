@@ -2,8 +2,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { pick, names, finishAnswer, commonOf, terms, NOT_COVERED, type Kb } from '../../web/src/ai/kb';
-import { mergeSources, NOT_COVERED_START } from '../../web/src/lib/api';
+import { pick, names, parts, finishAnswer, commonOf, terms, aboutSite, NOT_COVERED, type Kb } from '../../web/src/ai/kb';
+// @ts-expect-error plain ES module without types
+import { noteBullets } from '../../scripts/kb.mjs';
+import { mergeSources, partsNote, NOT_COVERED_START } from '../../web/src/lib/api';
 import { BUDGET } from '../../web/src/ai/models';
 
 const src = (title: string, url: string, note = 'a11y/note.md') => ({ title, src: title, pub: 'W3C', url, lic: 'W3C Document License', note });
@@ -45,6 +47,25 @@ describe('grounded retrieval', () => {
   it('ranks the agent’s own notes above library passages on a tie', () => {
     const tie: Kb = { ...kb, passages: [...kb.passages, [2, 'Skip links let keyboard users bypass repeated navigation blocks.'], [0, 'Skip links let keyboard users bypass repeated navigation blocks!']] };
     expect(pick(tie, 'skip links bypass navigation', 2000)!.sources[0].url).toContain('target-size');
+  });
+  it('splits a two-part question and gives each part its own passage', () => {
+    expect(parts('How big must touch targets be, and what contrast does normal text need?')).toEqual(['How big must touch targets be', 'what contrast does normal text need']);
+    expect(parts('What contrast ratio does normal text need?')).toEqual([]);
+    expect(parts('Should errors use red and green?')).toEqual([]);
+    const p = pick(kb, 'How big must pointer targets be in CSS pixels, and what contrast ratio does large text need?', 400, 2)!;
+    expect(p.sources.map((s) => s.url).join(' ')).toMatch(/target-size.*contrast|contrast.*target-size/);
+    expect(p.parts).toHaveLength(2);
+    expect(partsNote(p)).toMatch(/asks 2 things.*1\) .*2\) /);
+    expect(partsNote(pick(kb, 'What contrast ratio does normal text need?', BUDGET.knowledgeChars))).toBe('');
+  });
+  it('tells questions about this site from general ones', () => {
+    expect(aboutSite('which AI models does the chat run?')).toBe(true);
+    expect(aboutSite('which spacy model do u use and how big is it')).toBe(true);
+    expect(aboutSite('does the NLP Lab freeze the page while python is loading?')).toBe(true);
+    expect(aboutSite('Which model should a phone app use for offline speech?')).toBe(false);
+  });
+  it('keeps underscores inside identifiers when notes become passages', () => {
+    expect(noteBullets('# T\n- Load _en_core_web_sm_ with `spacy.load("en_core_web_sm")` and run **build_nlp.py**.\n')).toEqual(['Load en_core_web_sm with spacy.load("en_core_web_sm") and run build_nlp.py.']);
   });
   it('keeps the stemmer and tokens stable', () => {
     expect(terms('Running tests on WCAG 2.2 and C++')).toEqual(['runn', 'test', 'wcag', '2.2', 'c++']);

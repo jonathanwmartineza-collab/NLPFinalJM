@@ -14,7 +14,7 @@ export type Kb = {
   common?: Set<string>; everyday?: Set<string>; wider?: Set<string>; known?: Set<string>;
 };
 export type Hit = { i: number; score: number; source: number; text: string };
-export type Picked = { sources: KbSource[]; block: string; hits: Hit[]; coverage: number; top: number };
+export type Picked = { sources: KbSource[]; block: string; hits: Hit[]; coverage: number; top: number; parts?: string[] };
 
 // Words that say nothing about the topic. Question words and chat filler are here on purpose: "how do I best use"
 // must not make a passage look relevant.
@@ -67,12 +67,17 @@ function index(kb: Kb): Index {
 const idf = (ix: Index, w: string) => { const df = ix.df.get(w) ?? 0; return Math.log(1 + (ix.n - df + 0.5) / (df + 0.5)); };
 
 export const NOTE_BOOST = 1.4;
+export const SITE_W = 0.8;
+/** Questions about this website, its chat or its NLP Lab ("which model does the chat run", "do u use spaCy"). */
+const SITE_Q = /\b(?:this|the|your)\s+(?:site|website|web\s?site|app|chat|project|studio)\b|\bnlp\s+lab\b|\bprompt\s+coach\b|\bwhole\s+team\b|\bteam\s+agreement\s+map\b|\b(?:do|does|did)\s+(?:you|u|the\s+experts?)\s+(?:use|run|load|pick|avoid|get)\b|\b(?:you|u)\s+(?:use|run|load)\b|\bon\s+this\s+site\b/i;
+export const aboutSite = (query: string) => SITE_Q.test(query);
 /** BM25 (k1 1.2, b 0.75) over the agent's passages. */
 export function search(kb: Kb, query: string, k = 8): Hit[] {
   const ix = index(kb);
   const q = [...new Set(terms(query))];
   if (!q.length) return [];
   const hits: Hit[] = [];
+  const siteW = aboutSite(query) ? NOTE_BOOST : SITE_W;
   ix.docs.forEach((d, i) => {
     let score = 0;
     for (const w of q) {
@@ -81,7 +86,11 @@ export function search(kb: Kb, query: string, k = 8): Hit[] {
       score += idf(ix, w) * (f * 2.2) / (f + 1.2 * (0.25 + 0.75 * d.length / ix.avg));
     }
     // The agent's own sourced notes were chosen for its role, so they rank a little above the official-docs library.
-    if (score > 0) hits.push({ i, score: kb.sources[kb.passages[i][0]]?.note.startsWith('_library/') ? score : score * NOTE_BOOST, source: kb.passages[i][0], text: kb.passages[i][1] });
+    // Notes about this website itself ("_shared/this-site-*") rank lowest: they share everyday words with many questions
+    // ("model", "chat", "download"), so they should win only when the question is about the site.
+    // A question about the site itself ("which model does the chat run", "does the NLP Lab freeze") lifts them instead.
+    const note = kb.sources[kb.passages[i][0]]?.note ?? '';
+    if (score > 0) hits.push({ i, score: note.startsWith('_library/') ? score : note.startsWith('_shared/this-site-') ? score * siteW : score * NOTE_BOOST, source: kb.passages[i][0], text: kb.passages[i][1] });
   });
   return hits.sort((a, b) => b.score - a.score || a.i - b.i).slice(0, k);
 }
@@ -206,6 +215,14 @@ function mentions(kb: Kb, name: string): boolean {
   return false;
 }
 const GATE_PASSAGES = 6;
+const PART_PASSAGES = 2;
+/** The parts of a question that asks two or more things, each with at least two search words; [] for one question. */
+export function parts(query: string): string[] {
+  const out = query
+    .split(/\?\s*|;\s+|,?\s+\b(?:and|also|plus|but)\s+(?=(?:also\s+)?(?:how|what|which|when|where|why|who|whether|does|do|did|is|are|can|could|should|would|will|if)\b)|,\s+(?:and|but|plus)\s+|\.\s+(?=[A-Z])/i)
+    .map((x) => x.trim()).filter((x) => terms(x).length >= 2);
+  return out.length > 1 ? out : [];
+}
 export const SOURCE_BOOST = 1.6;
 export const COVER_MIN = 0.3;    // the picked passages must hold at least 30% of the question's topic weight
 export const SCORE_MIN = 3.0;   // and the best passage must be a real match, not one shared common word
@@ -231,6 +248,15 @@ export function pick(kb: Kb, query: string, maxChars: number, maxPassages = 10):
   for (const h of pool) { const v = bySrc.get(h.source) ?? []; v.push(h.score); bySrc.set(h.source, v); }
   const best = new Set([...bySrc].map(([s, v]) => [s, v[0] + 0.5 * (v[1] ?? 0)] as const).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([s]) => s));
   const ranked = pool.map((h) => ({ h, r: best.has(h.source) ? h.score * SOURCE_BOOST : h.score })).sort((a, b) => b.r - a.r || a.h.i - b.h.i).map((x) => x.h);
+  // A two-part question ("how long do keys last, and how long are webhooks retried?") gets each part's best passages
+  // first, so the second part's fact is not crowded out by more passages on the first.
+  const asks = parts(query);
+  const must = asks.flatMap((q) => search(kb, q, PART_PASSAGES));
+  if (must.length) {
+    const first = new Set<number>(); const lead: Hit[] = [];
+    for (let k = 0; k < PART_PASSAGES; k++) for (let j = k; j < must.length; j += PART_PASSAGES) { const h = must[j]; if (h && !first.has(h.i)) { first.add(h.i); lead.push(h); } }
+    ranked.splice(0, ranked.length, ...lead, ...ranked.filter((h) => !first.has(h.i)));
+  }
   const order: number[] = []; const bySource = new Map<number, string[]>();
   let used = 0; const kept: Hit[] = [];
   for (const h of ranked) {
@@ -247,7 +273,7 @@ export function pick(kb: Kb, query: string, maxChars: number, maxPassages = 10):
     const src = kb.sources[s];
     return `[${n + 1}] ${src.title}${src.pub ? ` (${src.pub})` : ''}\n${bySource.get(s)!.map((t) => `- ${t}`).join('\n')}`;
   }).join('\n');
-  return { sources, block, hits: kept, coverage: cov, top };
+  return { sources, block, hits: kept, coverage: cov, top, ...(asks.length ? { parts: asks } : {}) };
 }
 
 /** The question a follow-up refers to: short follow-ups ("tell me more", "and for mobile?") borrow the last question. */

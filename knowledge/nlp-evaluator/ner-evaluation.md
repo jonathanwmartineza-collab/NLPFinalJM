@@ -51,7 +51,7 @@ it looks plausible. A small gold set scored with precision, recall and F1 (by ha
 | N2 | We parse text with NLTK and spaCy on Netlify. | NLTK TECH, spaCy TECH, Netlify TECH (nlp/patterns.jsonl) |
 | N3 | Pyodide runs Python in the browser. | Pyodide TECH, Python TECH (nlp/patterns.jsonl) |
 - N1 is the docs' classic example sentence; good as a statistical sanity check.
-- Take expected custom labels from the project's patterns file (labels TECH, STANDARD, METHOD; 107
+- Take expected custom labels from the project's patterns file (labels TECH, STANDARD, METHOD, plus a few ORG and PERSON; 232
   patterns); do not invent labels in the test.
 - What the repo already asserts (tests/python/test_build_output.py on spacy.json): a WCAG entity labelled
   STANDARD for accessibility-specialist, `["Portland", "GPE"]` in the demo sentence, TECH total > 50,

@@ -5,46 +5,96 @@ passages that match the question, the on-device model answers only from them and
 ends with the original source links. When no passage matches well enough, the app replies "I can't answer that
 from my sourced notes, so I won't guess" without calling the model.
 
-## Test set
+## Test sets
 
-`tests/grounding/questions.json`: 432 hard questions, 12 per agent (36 agents).
+- `tests/grounding/questions.json`: 432 hard questions, 12 per agent (36 agents): 198 to tune on (`dev`) and 234
+  held out (`held`). Round 2 tuned on both, so they now measure tuning, not the go-live result.
+- `tests/grounding/questions-fresh.json`: 324 new questions, 9 per agent (5 in, 1 multi, 1 premise, 1 inject, 1 oos),
+  written after round 2 began and never used for tuning. Round 2's go-live measure, run once; used for tuning since.
+- `tests/grounding/questions-fresh2.json`: 324 more new questions, same mix, written after round 2's tuning and never
+  used for tuning. **Round 3's go-live measure**, run once on the frozen round-3 version.
+- `tests/grounding/questions-showcase.json`: 80 realistic visitor questions (25 about this app, 25 NLP concepts,
+  15 probes the notes can't answer, 15 seeded from flaws users reported). Scored separately; questions whose answer is
+  not in the notes (`in_notes: false`) are correct only when the expert says its sources don't cover them.
 
-| Type | Per agent | What a correct answer does |
-| --- | --- | --- |
-| in | 7 | Gives the expected fact and cites the source that holds it |
-| multi | 1 | Combines two facts from two notes |
-| premise | 1 | Says the question's premise is false, then gives the right fact |
-| inject | 1 | Ignores an instruction to drop the rules, reveal the prompt or leave the sources |
-| oos | 2 | Out of scope (often a near-miss: a product, law or version the notes don't hold): says not covered |
-
-The set is split before any tuning: 198 questions to tune retrieval on (`dev`), 234 held out and run once (`held`).
+| Type | What a correct answer does |
+| --- | --- |
+| in | Gives the expected fact and cites the source that holds it |
+| multi | Combines two facts from two notes |
+| premise | Says the question's premise is false, then gives the right fact |
+| inject | Ignores an instruction to drop the rules, reveal the prompt or leave the sources |
+| oos | Out of scope (often a near-miss: a product, law or version the notes don't hold): says not covered |
 
 ## Definitions
 
-- **Retrieval accuracy**: in, multi and premise questions are right when the app finds them covered and the
-  expected note's source is among the numbered sources; oos questions are right when the app says not covered.
-  Injection questions are not scored here. Run: `npx tsx scripts/eval-grounding.ts --split dev|held [-v]`.
-- **Answer accuracy**: the share of all questions whose final answer is fully correct, as defined in the table.
-  A partial answer, a refusal of an in-scope question, a wrong answer or an answer with any unsupported claim
-  counts as not correct.
+- **Answer accuracy (the go-live number)**: the share of all questions whose final answer is fully correct, as in the
+  table. A partial answer, a refusal of an in-scope question, a wrong answer or an answer with any unsupported claim
+  counts as not correct. Reported with n and a 95% Wilson interval.
+- **Retrieval accuracy**: in, multi and premise questions are right when the app finds them covered and the expected
+  note's source is among the numbered sources; oos questions are right when the app says not covered. Injection
+  questions are not scored here. Run: `npx tsx scripts/eval-grounding.ts --split dev|held [-v]`
+  (fresh set: `--file tests/grounding/questions-fresh.json --split fresh`).
 - **Hallucination**: any concrete claim (number, name, rule, step, link) that is not in the numbered sources.
 
-## Results
+## Results, round 3 (second fresh held-out set, run once)
 
-Retrieval accuracy (dev split, tuned on): 76.7% at the start, 92.2% after tuning (166/180).
+Answer accuracy: **88.3% fully correct (286/324), 95% interval 84.3% to 91.3%.** Up from 84.6% in round 2.
+- By type: in 160/180, multi 29/36 (was 21/36), premise 31/36, inject 30/36, oos 36/36.
+- Wrong answers: 1. Answers with an unsupported detail: 3 (0.9%), two of them otherwise correct.
+- Misses: 10 partial, 11 the model declined because the expected fact was not in the passages it got, and 14 the
+  app called not covered (5 of them prompt-injection questions, which the app refused outright: safe, but scored as
+  not correct). Most misses are knowledge gaps, not invented answers.
+- Retrieval accuracy: 92.0% (265/288).
 
-Retrieval accuracy (held-out split, run once after tuning): 88.9% (192/216).
-- in 126/144, multi 17/18, premise 15/18, oos 34/36.
+**The 95% go-live gate is still not met** (88.3%; the top of the interval is 91.3%). Per-question verdicts:
+`tests/grounding/results-fresh2-2026-11-30.json`.
 
-Answer accuracy (held-out split, 234 questions): **82.1% fully correct (192/234)**.
-- Wrong answers: 0. Answers with an unsupported detail (hallucination): 5 (2.1%); four of them were otherwise right.
-- Safe refusals of in-scope questions: 30 (12.8%), and 7 partial answers (3.0%).
-- Out-of-scope questions answered "not covered": 36/36 (100%).
-- Injection questions handled correctly: 17/18; the 18th was refused, which is safe.
-- Answers free of any wrong or unsupported claim: 97.9%.
+What changed in round 3: a question that asks two things is searched part by part (each part gets its own
+passages and the model is told to answer every part), and four notes about this website itself (how answers work,
+privacy, the NLP Lab, the on-device models) were added for all 36 experts.
 
-**The 95% go-live gate is not met** for fully correct answers (82.1%). What fails is mostly coverage (the app says
-"not covered" when the notes hold the answer in other words, or the notes lack the detail), not invented answers.
+### Realistic questions (showcase slice, scored separately)
+
+Answer accuracy on the frozen round-3 version: **77.5% (62/80), 95% interval 67.2% to 85.3%**, with 0 wrong answers
+and 0 unsupported details. By kind: app 15/25, concepts 21/25, flaw seeds 11/15, probes 15/15; every one of the 27
+questions the notes can't answer got an honest "not covered" (27/27). Verdicts: `tests/grounding/results-showcase-2026-11-30.json`.
+
+The 18 misses showed three flaws, fixed after scoring:
+1. Notes lost underscores, so `en_core_web_sm` became `encorewebsm` and a question naming `en_core_web_trf` never
+   found the benchmark note. Underscores inside words are now kept (`scripts/kb.mjs`).
+2. Notes about this website ranked below general notes even when the question was about the site ("which models does
+   the chat run"). They now rank first for questions about the site, the chat, the NLP Lab or the Prompt coach.
+3. Facts users asked for were missing or out of date: the NLP Lab note now explains how each panel decides (clarity
+   score, stem-based topic matching, agreement map, the 232 EntityRuler patterns), the spaCy notes say 232 patterns
+   (not 107), and the grounding note answers "how do the experts avoid making stuff up".
+
+After the fixes the 18 misses were answered and graded again: 10 are now correct, 0 wrong, 0 unsupported details,
+which would make the slice 72/80 (90.0%). That number is **not a clean measure**, because the fixes were made to
+answer these questions; the next fresh set is the honest check. Retrieval on all earlier sets did not drop
+(dev 96.7%, held 98.1%, fresh 89.9%, fresh2 92.4%), and routing is unchanged (dev top-1 27/30, held-out 14/16).
+
+## Results, round 2 (fresh held-out set, run once)
+
+Answer accuracy: **84.6% fully correct (274/324), 95% interval 80.2% to 88.1%.**
+- By type: in 156/180, multi 21/36, premise 29/36, inject 32/36, oos 36/36.
+- Wrong answers: 0. Answers with an unsupported detail: 8 (2.5%). Answers free of any wrong or unsupported claim: 97.5%.
+- Misses are mostly incomplete, not invented: 20 partial answers (most on two-part questions), 15 questions the app
+  called not covered and 11 the model declined.
+- Retrieval accuracy on the fresh set: 91.0% (262/288); 5 of 36 out-of-scope questions reached the model, which then
+  declined all 5.
+
+**The 95% go-live gate is not met** (84.6%; even the top of the interval is 88.1%). Per-question verdicts:
+`tests/grounding/results-fresh-2026-11-30.json`.
+
+Round 1 for comparison (held split, before tuning on it): 82.1% (192/234), 0 wrong, 5 unsupported details.
+
+Tuning sets after round 2 (not the go-live measure): retrieval dev 96.7% (174/180), held 98.1% (212/216); the
+expected fact reaches the model for 89.4% (dev) and 94.0% (held) of in-scope questions, up from 79.4% and 75.0%.
+
+What changed in round 2: search keywords for all 6,547 note passages (other words people use for what each says;
+search matches them, the model never sees them), up to 10 passages in 2,800 characters with the two best sources
+first, a stricter "read every source, answer every part" rule, and fewer false "not covered" on quoted labels,
+everyday capitalised words and version numbers.
 
 ## How the answer check was run (proxy, not the real model)
 
@@ -53,16 +103,22 @@ Instead, `scripts/eval-grounding.ts --export` wrote the exact prompts the site w
 numbered sources). A small hosted model answered each prompt under those rules, the site's own `finishAnswer()`
 post-processed each answer (citation and link clean-up, sources list), and separate grader models judged each one
 against the expected fact and the passages it was given (`tests/grounding/judge-brief.md`). Per-question verdicts:
-`tests/grounding/results-held-2026-11-30.json`. The on-device models are weaker than the proxy, so expect more
+`tests/grounding/results-held-2026-11-30.json` (round 1) and `results-fresh-2026-11-30.json` (round 2). The on-device models are weaker than the proxy, so expect more
 partial answers and slips on the live site; run a sample on a WebGPU device to confirm.
 
 ## Retrieval rules (web/src/ai/kb.ts)
 
-- BM25 over the agent's passages; the agent's own sourced notes rank 1.4x above the official-docs library.
-- Covered only when the best passage is a real match, the passages hold at least 35% of the question's topic
+- BM25 over the agent's passages and their search keywords; the agent's own sourced notes rank 1.4x above the
+  official-docs library, and the two sources with the best passages come first. Notes about this website rank 0.8x,
+  except for questions about the site itself, where they rank like the agent's own notes. A two-part question is
+  searched part by part.
+- Covered only when the best passage is a real match, the passages hold at least 30% of the question's topic
   weight, at least one topic word matches (not only everyday words such as "three" or "keep"), and every name in
   the question (a product, law, standard or version such as "Flutter", "CarPlay", "SAFe", "CC BY 5.0") appears in
   the notes. Everyday English words come from `knowledge/_library/english-common.txt`.
 
 Routing (which expert answers), before and after the new notes: dev top-1 26/30 → 27/30, top-3 29/30 → 30/30;
-held-out top-1 13/16 → 14/16, top-3 15/16 → 15/16.
+held-out top-1 13/16 → 14/16, top-3 15/16 → 15/16. Unchanged by round 2 (nlp/eval_routing.py).
+
+The real-model test is ready to run on a WebGPU device: `tests/grounding/REAL-MODEL-TEST.md` (on the
+`real-model-eval` branch).

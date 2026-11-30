@@ -19,7 +19,8 @@ const COMMON_DF = 30;
 const clean = (s) => s
   .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
   .replace(URL_RE, '')
-  .replace(/[*_`]+/g, '')
+  .replace(/[*`]+/g, '')
+  .replace(/(?<![A-Za-z0-9])_+|_+(?![A-Za-z0-9])/g, '') // emphasis underscores only: keep en_core_web_sm, build_nlp.py
   .replace(/\s+/g, ' ')
   .replace(/\(\s*\)/g, '')
   .trim();
@@ -119,7 +120,8 @@ export function buildKb(slugs) {
     const passages = docs.map((d) => {
       const key = `${d.url}|${d.title}`;
       if (!idx.has(key)) { idx.set(key, sources.length); sources.push({ title: d.title, src: d.src, pub: d.pub, url: d.url, lic: d.lic, note: d.note }); }
-      const extra = keywords[passageKey(d.text)];
+      // Keys were made before underscores inside words were kept, so look a passage up under both spellings.
+      const extra = keywords[passageKey(d.text)] ?? keywords[passageKey(d.text.replace(/_/g, ''))];
       return extra ? [idx.get(key), d.text, extra] : [idx.get(key), d.text];
     });
     fs.writeFileSync(path.join(out, `${slug}.json`), JSON.stringify({ v: 1, slug, sources, passages }));

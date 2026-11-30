@@ -79,6 +79,14 @@ export function GuidePage({ team }: { team: Team }) {
         <li>Answers are generated on your device. The only network traffic for AI is the one-time model download from Hugging Face.</li>
         <li>Generated pages run only in a sandbox with no access to this site, your data or the network.</li>
       </ul>
+      <h2>Where the experts' answers come from</h2>
+      <ul>
+        <li>Each expert answers only from its own sourced knowledge notes and the official documentation passages assigned to it, not from the model's memory.</li>
+        <li>For every question the app searches those notes (BM25 keyword search) and gives the model only the few passages that match best, up to 10 passages in about 2,800 characters. A question that asks two things is searched part by part, so each part gets its own passages.</li>
+        <li>The model must put a source number like [1] after each sentence, and every answer ends with links to the original pages it used.</li>
+        <li>If the notes don't cover a question well enough, or it names a product, law or version the notes never mention, the expert says it can't answer from its sourced notes and the model is not called, so it can't guess.</li>
+        <li>The experts were stress-tested on hundreds of held-out questions graded for correct facts, correct sources and invented details. Small on-device models can still miss or mix up details, so check the linked sources.</li>
+      </ul>
       <h2>Troubleshooting</h2>
       <ul>
         <li><b>“This device can't run the free AI”</b>: use a recent Chrome or Edge on a laptop or desktop, make sure hardware acceleration is on, and update your graphics drivers.</li>
