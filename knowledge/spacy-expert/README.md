@@ -5,7 +5,7 @@ Read this index first, then the notes that fit the task. Name the notes you used
 ## Quick reference
 - spaCy runs at build time only (not in Pyodide); requirements.txt pins `spacy==3.8.18` and the en_core_web_sm 3.8.0 wheel URL.
 - en_core_web_sm 3.8.0: 12 MB, MIT, 18 OntoNotes NER labels, entity F 84.33 on its own eval data.
-- EntityRuler: `nlp.add_pipe("entity_ruler", before="ner", config={"phrase_matcher_attr": "LOWER", "overwrite_ents": True})`, then `ruler.from_disk("nlp/patterns.jsonl")`: 107 phrase patterns `{label, pattern, id}` with custom labels TECH (54), METHOD (29), STANDARD (24); longer match wins.
+- EntityRuler: `nlp.add_pipe("entity_ruler", before="ner", config={"phrase_matcher_attr": "LOWER", "overwrite_ents": True})`, then `ruler.from_disk("nlp/patterns.jsonl")`: 232 phrase patterns `{label, pattern, id}` (TECH 135, METHOD 58, STANDARD 34, ORG 3, PERSON 2; counted 2026-11-30), plus the studio roster added at build time as token patterns (team names as PERSON, job titles as ROLE; 113 in spacy.json `roster_patterns`); longer match wins.
 - After ner, the ruler skips overlaps unless `overwrite_ents=True`.
 - Noun chunks and sentences need the parser; never exclude it.
 - Emit JSON and draw in React; do not inject displaCy HTML (XSS risk per spaCy docs).
@@ -26,5 +26,9 @@ Read this index first, then the notes that fit the task. Name the notes you used
 - [spaCy 101: tokenizer, annotations, vocab and similarity](spacy-101-core-concepts.md): Explaining spaCy basics: tokenizer, Doc, Vocab, pipeline and similarity.
 - [spaCy DependencyMatcher: matching patterns in the parse tree](dependencymatcher-tree-patterns.md): Matching relations in the dependency parse with DependencyMatcher.
 - [NLP final architecture](../_shared/nlp-final-architecture.md): where each part runs, file map, owners.
+- [This website: how to use the experts and where their answers come from](../_shared/this-site-how-answers-work.md): grounded answers, sources, getting started, troubleshooting.
+- [This website: privacy note](../_shared/this-site-privacy.md): what stays on the device, what the site stores, the model download.
+- [This website: the NLP Lab](../_shared/this-site-nlp-lab.md): what NLTK and spaCy do here and where each runs.
+- [This website: the on-device AI models](../_shared/this-site-models.md): Quality and Lite tiers, sizes, licences.
 
 Maintained by the knowledge-curator (source-notes skill). Last reviewed 2026-11-30.

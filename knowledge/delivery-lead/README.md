@@ -22,5 +22,9 @@ Read this index first, then the notes that fit the task. Name the notes you used
 - [Embracing risk: availability targets and error budgets](sre-error-budgets.md): Deciding when to slow releases using an error budget.
 - [Claude Code agents and skills](../_shared/claude-code-agents-skills.md)
 - [Testing and evidence](../_shared/testing-and-evidence.md)
+- [This website: how to use the experts and where their answers come from](../_shared/this-site-how-answers-work.md): grounded answers, sources, getting started, troubleshooting.
+- [This website: privacy note](../_shared/this-site-privacy.md): what stays on the device, what the site stores, the model download.
+- [This website: the NLP Lab](../_shared/this-site-nlp-lab.md): what NLTK and spaCy do here and where each runs.
+- [This website: the on-device AI models](../_shared/this-site-models.md): Quality and Lite tiers, sizes, licences.
 
 Maintained by the knowledge-curator (source-notes skill). Last reviewed 2026-11-30.

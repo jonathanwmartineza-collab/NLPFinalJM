@@ -22,5 +22,9 @@ Read this index first, then the notes that fit the task. Name the notes you used
 - [Peeking at A/B tests and always valid p-values (mSPRT)](peeking-and-always-valid-pvalues.md): Why peeking at A/B tests inflates false positives; sequential mSPRT fix.
 - [Product discovery toolkit](../_shared/product-discovery.md)
 - [Privacy basics (general information, not legal advice)](../_shared/privacy-basics.md)
+- [This website: how to use the experts and where their answers come from](../_shared/this-site-how-answers-work.md): grounded answers, sources, getting started, troubleshooting.
+- [This website: privacy note](../_shared/this-site-privacy.md): what stays on the device, what the site stores, the model download.
+- [This website: the NLP Lab](../_shared/this-site-nlp-lab.md): what NLTK and spaCy do here and where each runs.
+- [This website: the on-device AI models](../_shared/this-site-models.md): Quality and Lite tiers, sizes, licences.
 
 Maintained by the knowledge-curator (source-notes skill). Last reviewed 2026-11-30.

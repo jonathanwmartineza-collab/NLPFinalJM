@@ -6545,5 +6545,8 @@
 "ffd1cbf57776": "what it is, is it a chatbot, is it an api, is it a platform, research software, one algorithm choice, comparison with other libraries, library comparison, what kind of software, is it an ai service, software category",
 "fff1a155a5a4": "android studio version, android jdk, java needed, android studio requirement, which jdk, android studio installs java, android studio minimum version, jdk install, java requirement, android studio bundled jdk, android requirement",
 "fffc00cb2579": "return value, output of a method, what comes back, result type, returns list, output type",
-"ffffe7b13fa8": "bigram tagger alone, sentence failure, data sparsity, context tagger failure, why bigram tagging fails alone, backoff need"
+"ffffe7b13fa8": "bigram tagger alone, sentence failure, data sparsity, context tagger failure, why bigram tagging fails alone, backoff need",
+"171e9ad54e4f": "make stuff up, making things up, made up, avoid making things up, avoid mistakes, invent, hallucinate, hallucination, guess, where answers come from, trust, accurate, grounded, cited",
+"5211a28b668a": "make stuff up, avoid guessing, invent, hallucinate, guess, unknown question, not covered, refuse, decline",
+"3085efc945c3": "citation, cite, reference, where answers come from, proof, check facts"
 }

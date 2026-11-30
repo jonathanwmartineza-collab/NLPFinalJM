@@ -32,6 +32,19 @@ function guardLast(messages: ChatMessage[], slug: string, visitorText?: string) 
   if (a && last?.role === 'user' && detectInjection(visitorText ?? last.content)) messages[messages.length - 1] = { ...last, content: last.content + injectionNote(a.name, a.title) };
 }
 
+/**
+ * A question that asks several things gets its parts listed after it, so a small model answers each one rather
+ * than only the first. Added to the request only (never to the stored chat), after the takeover check.
+ */
+export function partsNote(picked: Picked | null | undefined): string {
+  const ps = picked?.parts ?? [];
+  return ps.length > 1 ? `\n\n(This asks ${ps.length} things. Answer each in order, from the sources: ${ps.map((p, i) => `${i + 1}) ${p.slice(0, 160)}`).join(' ')})` : '';
+}
+function addParts(messages: ChatMessage[], picked: Picked | null | undefined) {
+  const last = messages[messages.length - 1]; const note = partsNote(picked);
+  if (note && last?.role === 'user') messages[messages.length - 1] = { ...last, content: last.content + note };
+}
+
 /** System prompt with the picked sources when grounded; the part before the sources keeps its own cap. */
 function sys(slug: string, task: string, picked: Picked | null | undefined, knowledgeChars: number) {
   if (!picked) return system(slug, task).slice(0, BUDGET.systemChars);
@@ -48,6 +61,7 @@ export function buildMessages(body: Exclude<LocalRequest, { mode: 'route' }>, pi
       const history = body.messages.map((m) => (m.role === 'assistant' ? { ...m, content: stripSources(m.content) } : m));
       messages = [{ role: 'system', content: sys(body.slug, '', picked, BUDGET.knowledgeChars) }, ...fitHistory(history, BUDGET.historyChars, BUDGET.inputChars)];
       guardLast(messages, body.slug);
+      addParts(messages, picked);
       return { messages, maxTokens: BUDGET.maxTokens };
     }
     case 'expert': {
@@ -55,6 +69,7 @@ export function buildMessages(body: Exclude<LocalRequest, { mode: 'route' }>, pi
       messages = [{ role: 'system', content: sys(body.slug, EXPERT_TASK, picked, BUDGET.expertKnowledgeChars) }, { role: 'user', content: withContext(q, body.context) }];
       // Only the new question is checked for a takeover: earlier turns are context, not the visitor's new request.
       guardLast(messages, body.slug, q);
+      addParts(messages, picked);
       return { messages, maxTokens: 300 };
     }
     case 'review':

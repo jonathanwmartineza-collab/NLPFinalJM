@@ -22,5 +22,9 @@ Read this index first, then the notes that fit the task. Name the notes you used
 - [Fake reviews, insider testimonials and review widgets (FTC Consumer Reviews and Testimonials Rule Q&A)](ftc-consumer-reviews-testimonials-rule.md): Use when showing reviews, star ratings, badges or follower counts as social proof.
 - [Design tokens and theming](../_shared/design-tokens-and-theming.md)
 - [Usability heuristics and laws of UX](../_shared/ux-heuristics-and-laws.md)
+- [This website: how to use the experts and where their answers come from](../_shared/this-site-how-answers-work.md): grounded answers, sources, getting started, troubleshooting.
+- [This website: privacy note](../_shared/this-site-privacy.md): what stays on the device, what the site stores, the model download.
+- [This website: the NLP Lab](../_shared/this-site-nlp-lab.md): what NLTK and spaCy do here and where each runs.
+- [This website: the on-device AI models](../_shared/this-site-models.md): Quality and Lite tiers, sizes, licences.
 
 Maintained by the knowledge-curator (source-notes skill). Last reviewed 2026-11-30.

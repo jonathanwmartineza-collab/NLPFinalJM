@@ -23,5 +23,9 @@ Read this index first, then the notes that fit the task. Name the notes you used
 - [Lost in the Middle: where facts sit in a model's context changes the answer](lost-in-the-middle-context-position.md): Deciding how many retrieved bullets to pass and in what order.
 - [Claude Code agents and skills](../_shared/claude-code-agents-skills.md)
 - [NLP final architecture](../_shared/nlp-final-architecture.md)
+- [This website: how to use the experts and where their answers come from](../_shared/this-site-how-answers-work.md): grounded answers, sources, getting started, troubleshooting.
+- [This website: privacy note](../_shared/this-site-privacy.md): what stays on the device, what the site stores, the model download.
+- [This website: the NLP Lab](../_shared/this-site-nlp-lab.md): what NLTK and spaCy do here and where each runs.
+- [This website: the on-device AI models](../_shared/this-site-models.md): Quality and Lite tiers, sizes, licences.
 
 Maintained by the knowledge-curator (source-notes skill). Last reviewed 2026-11-30.
