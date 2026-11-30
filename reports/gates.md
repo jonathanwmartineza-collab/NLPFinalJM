@@ -1,6 +1,6 @@
 # Quality gates
 
-Run: 2026-11-30T13:56Z on commit 36567e0
+Run: 2026-11-30T14:01Z on commit 3bcb177
 
 ## Team validation: PASS
 
@@ -15,7 +15,7 @@ validate-team: 36 agents OK, 49 skills present, descriptions 11309 chars
 $ bash -c node scripts/build-team.mjs && node scripts/stamp-version.mjs
 validate-team: 36 agents OK, 49 skills present, descriptions 11309 chars
 build-team: 36 agents, 12 library prompts; largest lite prompt 1197 chars; knowledge base 26668 cited passages (fewest 175 per agent)
-version.json → 36567e0 (local)
+version.json → 3bcb177 (local)
 ```
 
 ## Skills check: PASS
@@ -25,41 +25,22 @@ $ node scripts/check-skills.mjs
 check-skills: 49 skills OK
 ```
 
-## NLP build: NLTK + spaCy to static JSON: FAIL
+## NLP build: NLTK + spaCy to static JSON: PASS
 
 ```
 $ python3 nlp/build_nlp.py
-Traceback (most recent call last):
-  File "/home/user/nlpfinal/nlp/build_nlp.py", line 238, in <module>
-    main()
-    ~~~~^^
-  File "/home/user/nlpfinal/nlp/build_nlp.py", line 212, in main
-    nltk_setup()
-    ~~~~~~~~~~^^
-  File "/home/user/nlpfinal/nlp/build_nlp.py", line 105, in nltk_setup
-    import nltk
-ModuleNotFoundError: No module named 'nltk'
+build_nlp: OK 48 documents, 56072 words, 1640 topic phrases, 9.2 s; spacy.json 47 KB, topic-index.json 197 KB, nltk.json 19 KB, nltk_data.zip 187 KB
 ```
 
-## NLP tests (pytest: NLTK core, spaCy gold, build output): FAIL
+## NLP tests (pytest: NLTK core, spaCy gold, build output): PASS
 
 ```
 $ python3 -m pytest -q tests/python
-Hint: make sure your test modules/packages have valid Python names.
-Traceback:
-/usr/lib/python3.13/importlib/__init__.py:88: in import_module
-    return _bootstrap._gcd_import(name[level:], package, level)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-tests/python/test_routing_and_insights.py:10: in <module>
-    import nltk
-E   ModuleNotFoundError: No module named 'nltk'
-=========================== short test summary info ============================
-ERROR tests/python/test_agreement_quality.py
-ERROR tests/python/test_nltk_core.py
-ERROR tests/python/test_nltk_edge_cases.py
-ERROR tests/python/test_routing_and_insights.py
-!!!!!!!!!!!!!!!!!!! Interrupted: 4 errors during collection !!!!!!!!!!!!!!!!!!!!
-4 errors in 0.16s
+........................................................................ [ 31%]
+........................................................................ [ 62%]
+........................................................................ [ 94%]
+.............                                                            [100%]
+229 passed in 1.10s
 ```
 
 ## Type check: PASS
@@ -79,11 +60,11 @@ $ npx vitest run
 
  Test Files  12 passed (12)
       Tests  84 passed (84)
-   Start at  13:56:24
-   Duration  2.20s (tests 76%, import 18%, transform 4%, worker 1%)
+   Start at  14:01:49
+   Duration  2.25s (tests 75%, import 20%, transform 4%, worker 1%)
 
-    Isolate  12 workers spawned · ~93ms startup each (spawn + environment, per file)
-             at least ~278ms faster with isolate: false — reuses workers across files instead of one per file
+    Isolate  12 workers spawned · ~105ms startup each (spawn + environment, per file)
+             at least ~314ms faster with isolate: false — reuses workers across files instead of one per file
 ```
 
 ## Production build: PASS
@@ -104,7 +85,7 @@ web/dist/assets/lib-DbM4P1Ls.js          6,139.64 kB │ gzip: 2,194.24 kB
 - Using dynamic import() to code-split the application
 - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-✓ built in 1.21s
+✓ built in 1.32s
 ```
 
 ## Initial JS budget (<= 250 KB gzip, WebLLM lazy): PASS
