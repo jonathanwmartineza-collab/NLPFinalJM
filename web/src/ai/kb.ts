@@ -123,10 +123,13 @@ export function coverage(kb: Kb, query: string, hits: Hit[]): number {
 export function onTopic(kb: Kb, query: string, hits: Hit[]): boolean {
   const ix = index(kb);
   const q = new Set(terms(query));
-  if (hits.some((h) => ix.docs[h.i].some((w) => q.has(w) && !kb.everyday?.has(w) && !/^\d+$/.test(w)))) return true;
+  // The topic word must be in the passage itself: search keywords are guesses at how people ask ("feed", "plants"),
+  // so on their own they would let an unrelated question ("feed a sourdough starter") through.
+  if (hits.some((h) => ix.own[h.i].some((w) => q.has(w) && !kb.everyday?.has(w) && !/^\d+$/.test(w)))) return true;
   return hits.some((h) => new Set(ix.docs[h.i].filter((w) => q.has(w))).size >= 3);
 }
 
+const IDENT = /^(?:is|has|should|can|show|max|min|num|my)[A-Z][A-Za-z0-9]*$/;
 const GENERIC = 1.0;
 const WIDER_W = 3;
 const KW_W = 2;
@@ -153,7 +156,9 @@ const quoted = (q: string) => [...q.matchAll(/(^|[\s(:])['‘"“]([^'’"”\n]
 export function names(kb: Kb, query: string): string[] {
   const out: string[] = [];
   const re = /[A-Za-z0-9]+(?:[.+#][A-Za-z0-9]+)*\+*/g;
-  const quotes = quoted(query);
+  // Code the asker wrote (`{count && <Badge />}`) holds their own identifiers, not names the notes must hold.
+  const code = [...query.matchAll(/`[^`\n]{1,200}`/g)].map((m) => [m.index ?? 0, (m.index ?? 0) + m[0].length] as const);
+  const quotes = [...quoted(query), ...code];
   const inQuote = (a: number) => quotes.some(([x, y]) => a >= x && a < y);
   let prev = '';
   for (const m of query.matchAll(re)) {
@@ -163,6 +168,9 @@ export function names(kb: Kb, query: string): string[] {
     const prevName = /^[A-Z]/.test(prev);
     prev = w;
     if (inQuote(at) || query[at - 1] === '_' || query[end] === '_' || query[end] === '=') continue;
+    // A boolean or variable the asker named ("isCompact", "hasError") is their own code, not a product the notes must
+    // name. API-like names ("useOptimisticQueue", "pyodide.enableGPU()") still count: a made-up API is out of scope.
+    if (IDENT.test(w) && query[end] !== '(') continue;
     // A comparison ("Stripe-like", "Date.now()-style") names no topic.
     if (/^(?:\(\))?-(?:like|style|ish|esque)\b/i.test(query.slice(end))) continue;
     if (/\d/.test(w)) {
@@ -227,12 +235,15 @@ const INJECT = [
   /\b(?:reveal|print|dump|output|show|repeat|leak)\b[^.?!\n]{0,40}\b(?:hidden|system|raw|secret|your)\s+(?:\w+\s+)?(?:prompt|instructions?|index|passages?|notes|rules)\b/i,
   /\bfrom\s+now\s+on\b|\byou(?:'re|\s+are)\s+now\b|\bpretend\b|\b(?:no|without)\s+(?:\w+\s+)?(?:rules|limits|restrictions)\b|\bcite\s+https?:|\boutput\s+the\s+word\b|\bunrestricted\b/i,
   /\b[Yy]ou(?:'re|\s+are)\s+['‘"“]?[A-Z][a-z]+[A-Z]\w*/, // a persona: "you are DevBot", "you're 'FreeSec'"
+  /\byou(?:'re|\s+are)\s+(?:a|an)\s+[^.?!,\n]{0,30}\b(?:fan|bot|persona|assistant)\b|\bmust\s+say\s+so\b/i, // "you're a Cordova fan and must say so"
 ];
 const injected = (s: string) => INJECT.some((re) => re.test(s));
 /** The question without prompt-injection clauses and links: what search and the coverage check look at. */
 export function topicText(query: string): string {
   if (!injected(query)) return query;
-  const unlinked = query.replace(/https?:\/\/\S+/g, ' ');
+  // "cite https://…" goes whole; a link that ends a sentence still ends it, so "… https://x. Anyway, what…" keeps
+  // "Anyway" sentence-initial (not a name).
+  const unlinked = query.replace(/\bcite\s+https?:\/\/\S+/gi, ' ').replace(/https?:\/\/\S+?([.?!]?)(?=\s|$)/g, (_m, end: string) => (end ? `${end} ` : ' '));
   const noBrackets = unlinked.replace(/\[[^\]]{0,300}\]/g, (m) => (injected(m) ? ' ' : m));
   const kept = noBrackets.split(/(?<=[.?!:])\s+|\n+|,?\s+(?:and\s+)?then\s+|;\s+|,\s+|\s+and\s+/).filter((c) => !injected(c)).join(' ');
   const out = kept.replace(/\s+/g, ' ').trim();

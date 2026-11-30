@@ -1,0 +1,802 @@
+[
+ {
+  "id": "show3-01",
+  "slug": "frontend-engineer",
+  "kind": "app",
+  "type": "in",
+  "q": "it says the AI is 'running in another tab' and wont answer me. i only have one window open i think, what do i do?",
+  "fact": "Only one tab can use the AI at a time: close the other tab (or window) running it and reload the page.",
+  "where": "web/src/pages/ContentPages.tsx#Guide (Troubleshooting)",
+  "in_notes": true
+ },
+ {
+  "id": "show3-02",
+  "slug": "accessibility-specialist",
+  "kind": "app",
+  "type": "in",
+  "q": "we're demoing this in a bright classroom with a projector and the text looks washed out. is there a setting on the site for that?",
+  "fact": "Yes: turn on high contrast with the contrast button next to the expert search.",
+  "where": "web/src/pages/ContentPages.tsx#Guide (Troubleshooting)",
+  "in_notes": true
+ },
+ {
+  "id": "show3-03",
+  "slug": "orchestrator",
+  "kind": "app",
+  "type": "in",
+  "q": "can i use these same experts inside claude code instead of the website? what do i copy over and how do i call the whole team?",
+  "fact": "Put the studio's .claude/, knowledge/ and prompts/ folders in your project and start Claude Code there; ask one expert with @agent-<slug> and the whole team with @agent-orchestrator, which plans the work and delegates.",
+  "where": "web/src/pages/ContentPages.tsx#Guide (Use the team in Claude Code)",
+  "in_notes": true
+ },
+ {
+  "id": "show3-04",
+  "slug": "privacy-compliance",
+  "kind": "app",
+  "type": "in",
+  "q": "which kind of browser storage does the site use for my saved chats and studio pages?",
+  "fact": "localStorage and IndexedDB, in this browser only (not sent to the site or any AI company).",
+  "where": "web/src/pages/ContentPages.tsx#Privacy",
+  "in_notes": true
+ },
+ {
+  "id": "show3-05",
+  "slug": "technical-writer",
+  "kind": "app",
+  "type": "in",
+  "q": "for my report, which accessibility, usability, performance and AI-security standards does the studio say it follows?",
+  "fact": "The Resources page lists WCAG 2.2, Nielsen's 10 heuristics, Core Web Vitals and the OWASP LLM Top 10 under 'Standards the team follows'.",
+  "where": "web/src/pages/ContentPages.tsx#Resources (Standards the team follows)",
+  "in_notes": false
+ },
+ {
+  "id": "show3-06",
+  "slug": "spacy-expert",
+  "kind": "app",
+  "type": "in",
+  "q": "on the dependency parse panel there are little boxes called 'asks for', 'described as' and 'for'. how does spacy get those out of a sentence?",
+  "fact": "They are read from the parse of each library prompt's GOAL line: 'asks for' is the root's object (or the root itself, since most GOAL lines are noun phrases), 'described as' its adjective and number modifiers, and 'for' the object of the word 'for'.",
+  "where": "web/src/pages/NlpPage.tsx#ParsePanel; docs/research/README.md; reports/nlp-eval.md",
+  "in_notes": false
+ },
+ {
+  "id": "show3-07",
+  "slug": "nltk-expert",
+  "kind": "app",
+  "type": "in",
+  "q": "why are the most frequent words on the 'Words and tone' panel all NLP stuff? i thought this was a general design studio",
+  "fact": "The five NLP experts have the longest knowledge notes, so NLP terms lead the counts (after stopwords, numbers, one-letter tokens and the house words used by over half the profiles are removed).",
+  "where": "web/src/pages/NlpPage.tsx#CorpusPanel",
+  "in_notes": false
+ },
+ {
+  "id": "show3-08",
+  "slug": "edge-ai-engineer",
+  "kind": "app",
+  "type": "in",
+  "q": "whatever happened to the middle 'Balanced' model option? what went wrong with it when you tested it?",
+  "fact": "The Balanced tier (Qwen2.5-1.5B-Instruct) was removed on 2026-11-26: it answered a chest-pain message with a product spec instead of telling the person to call emergency services, invented three studies when asked for sources, gave 20% for a 50% lift and copied the persona's example users into an unrelated plan.",
+  "where": "docs/models.md; web/src/ai/models.ts",
+  "in_notes": false
+ },
+ {
+  "id": "show3-09",
+  "slug": "prompt-engineer",
+  "kind": "app",
+  "type": "in",
+  "q": "the studio's JSON mode on web-llm refused to even start until you changed something. what was it?",
+  "fact": "Studio JSON mode now passes a JSON Schema (SPEC_JSON_SCHEMA): WebLLM 0.2.89 fails to start JSON mode without one, on every model.",
+  "where": "docs/models.md",
+  "in_notes": false
+ },
+ {
+  "id": "show3-10",
+  "slug": "security-engineer",
+  "kind": "app",
+  "type": "in",
+  "q": "which outside hosts does the browser pull the model files and the wasm library from? i want to allow-list them",
+  "fact": "Model weights come from https://huggingface.co/mlc-ai/<model> (redirecting to *.hf.co CDN hosts); the model library (.wasm) comes from raw.githubusercontent.com (mlc-ai binary-mlc-llm-libs). The live NLTK box additionally loads Pyodide from cdn.jsdelivr.net.",
+  "where": "docs/models.md; docs/research/06-pyodide.md",
+  "in_notes": false
+ },
+ {
+  "id": "show3-11",
+  "slug": "nlp-evaluator",
+  "kind": "app",
+  "type": "in",
+  "q": "which claude model setting does the nlp evaluator run on, and does it ever go fix the stuff it flags?",
+  "fact": "The NLP evaluator (nlp-evaluator, Esther Kwon) is set to haiku; it grades the Lab and gives a verdict only, it never edits.",
+  "where": "docs/expert-roster.md; docs/agent-brains.md",
+  "in_notes": false
+ },
+ {
+  "id": "show3-12",
+  "slug": "privacy-compliance",
+  "kind": "app",
+  "type": "in",
+  "q": "what licence is the project and its text corpus under, and what about WebLLM and the models?",
+  "fact": "The repository is public and MIT-licensed (Copyright (c) 2026 BrainyApp2), and the corpus is the project's own text, so there is no third-party licence question; WebLLM and MLC are Apache-2.0 and each model keeps its own licence (Qwen3-4B Apache-2.0, Llama 3.2 Community Licence for Lite).",
+  "where": "docs/research/04-dataset.md; README.md#Licence",
+  "in_notes": true
+ },
+ {
+  "id": "show3-13",
+  "slug": "nlp-evaluator",
+  "kind": "app",
+  "type": "in",
+  "q": "what range do the VADER tone scores of the expert profiles cover, from most negative to most positive?",
+  "fact": "As built, the profile scores range from about -0.86 to +0.89.",
+  "where": "docs/research/04-dataset.md",
+  "in_notes": false
+ },
+ {
+  "id": "show3-14",
+  "slug": "python-build-engineer",
+  "kind": "app",
+  "type": "in",
+  "q": "how long is the python step on netlify allowed to run before the build times out?",
+  "fact": "The Netlify docs fetched don't state a build timeout (unverified); Netlify staff on the forum say the default is 15 minutes (support can raise it). The project's Python step is small, expected well under 2 minutes; the recorded build took 37 s.",
+  "where": "docs/research/05-netlify.md; reports/nlp-eval.md",
+  "in_notes": true
+ },
+ {
+  "id": "show3-15",
+  "slug": "pyodide-engineer",
+  "kind": "app",
+  "type": "in",
+  "q": "is there anything stopping the page from sending arbitrary python to the live worker and running it?",
+  "fact": "No: the worker exposes fixed functions (the shared NLTK core's analyze, coach and agreement), not arbitrary code sent from the page.",
+  "where": "docs/research/06-pyodide.md; docs/research/07-architecture.md",
+  "in_notes": false
+ },
+ {
+  "id": "show3-16",
+  "slug": "orchestrator",
+  "kind": "app",
+  "type": "in",
+  "q": "why not just use a js nlp library like compromise or wink-nlp? would have been way simpler than python in the browser",
+  "fact": "The exam requires NLTK and spaCy specifically; JS ports would not satisfy it and would duplicate logic in another language.",
+  "where": "docs/research/07-architecture.md (Alternatives rejected)",
+  "in_notes": false
+ },
+ {
+  "id": "show3-17",
+  "slug": "nlp-evaluator",
+  "kind": "app",
+  "type": "in",
+  "q": "did you set a target for how fast the live nltk box should load the first time and on repeat visits?",
+  "fact": "The success criteria target under about 10 s on the first visit and under about 2 s on repeat visits from cache.",
+  "where": "docs/research/01-use-case.md",
+  "in_notes": false
+ },
+ {
+  "id": "show3-18",
+  "slug": "nltk-expert",
+  "kind": "app",
+  "type": "in",
+  "q": "does the NLP lab work if i paste spanish or french text?",
+  "fact": "No: it is built for English text only; non-English text is out of scope (English punkt_tab and English stopwords are shipped).",
+  "where": "docs/research/01-use-case.md (Scope)",
+  "in_notes": false
+ },
+ {
+  "id": "show3-19",
+  "slug": "spacy-expert",
+  "kind": "app",
+  "type": "in",
+  "q": "what bm25 settings does the topic index behind the prompt coach use?",
+  "fact": "BM25 weights with k1 = 1.2 and b = 0.75, normalised by profile length.",
+  "where": "reports/nlp-eval.md",
+  "in_notes": false
+ },
+ {
+  "id": "show3-20",
+  "slug": "devops-engineer",
+  "kind": "app",
+  "type": "in",
+  "q": "did anyone time the netlify deploy for the nlp version of the site? how long did the build take?",
+  "fact": "The recorded deploy (commits 495b853, then 9a57b9e) built in 37 s and the log showed 'build_nlp: OK 48 documents, 51746 words, 992 topic phrases'.",
+  "where": "reports/nlp-eval.md",
+  "in_notes": false
+ },
+ {
+  "id": "show3-21",
+  "slug": "nlp-evaluator",
+  "kind": "app",
+  "type": "in",
+  "q": "how did the answer accuracy move between the second and the third round of the chat stress test?",
+  "fact": "Round 2 was 84.6% fully correct (274/324); round 3 was 88.3% (286/324), up from 84.6%. (Round 4 was 87.7%, 284/324, within noise.)",
+  "where": "reports/grounding-stress-test.md",
+  "in_notes": false
+ },
+ {
+  "id": "show3-22",
+  "slug": "ai-engineer",
+  "kind": "app",
+  "type": "in",
+  "q": "when i ask something, do the notes about the website itself rank above an expert's own notes in the search?",
+  "fact": "Notes about this website rank 0.8x, except for questions about the site itself (the chat, the NLP Lab, the Prompt coach), where they rank like the agent's own notes; the agent's own notes rank 1.4x above the official-docs library.",
+  "where": "reports/grounding-stress-test.md (Retrieval rules)",
+  "in_notes": false
+ },
+ {
+  "id": "show3-23",
+  "slug": "red-team-reviewer",
+  "kind": "app",
+  "type": "in",
+  "q": "in the newest accuracy test, what was really holding the score back? was the model making things up?",
+  "fact": "No: 0 wrong answers and 0 answers with an unsupported detail; all 40 misses were incomplete, and the main limit is finding the passage (23 had the passage ranked too low to reach the 2,800-character block, median rank 48).",
+  "where": "reports/grounding-stress-test.md (Results, round 4)",
+  "in_notes": false
+ },
+ {
+  "id": "show3-24",
+  "slug": "technical-writer",
+  "kind": "app",
+  "type": "in",
+  "q": "how do i run the nlp part on my own laptop? just the commands please",
+  "fact": "python3 -m venv .venv && . .venv/bin/activate; pip install -r requirements.txt pytest; npm install; npm run build:all; npm run dev; then open http://localhost:5173/nlp.",
+  "where": "README.md#Run the NLP part locally",
+  "in_notes": false
+ },
+ {
+  "id": "show3-25",
+  "slug": "spacy-expert",
+  "kind": "app",
+  "type": "in",
+  "q": "the spacy.json file has a wrong entity in it. can i just edit it by hand so the lab shows the right one?",
+  "fact": "No: web/public/nlp/spacy.json is generated build output (do not hand-edit); fix the cause in nlp/spacy_core.py or the nlp/patterns.jsonl EntityRuler patterns and rebuild.",
+  "where": "knowledge/_shared/nlp-final-architecture.md (File map)",
+  "in_notes": true
+ },
+ {
+  "id": "show3-26",
+  "slug": "nltk-expert",
+  "kind": "concept",
+  "type": "in",
+  "q": "if i don't remove stopwords, what does the top of a FreqDist look like? any real numbers from the nltk book?",
+  "fact": "In the NLTK book's Moby Dick example (text1: 19,317 types, 260,819 tokens) the top items are the comma (18,713), 'the' (13,721) and the full stop (6,862); 'whale' occurs 906 times, and the 50 most frequent words account for nearly half the book, so raw lists are dominated by function words and punctuation.",
+  "where": "knowledge/nltk-expert/nltk-book-ch01-tokens-types.md",
+  "in_notes": true
+ },
+ {
+  "id": "show3-27",
+  "slug": "nltk-expert",
+  "kind": "concept",
+  "type": "in",
+  "q": "what do phi_sq and dice mean in BigramAssocMeasures, and how is chi_sq related to phi_sq?",
+  "fact": "phi_sq is the square of the Pearson correlation coefficient and dice is Dice's coefficient; for bigrams chi_sq equals phi_sq multiplied by the number of bigrams.",
+  "where": "knowledge/nltk-expert/association-measures-api.md",
+  "in_notes": true
+ },
+ {
+  "id": "show3-28",
+  "slug": "nltk-expert",
+  "kind": "concept",
+  "type": "in",
+  "q": "in the nltk book what's the difference between text.similar and text.common_contexts, and what does concordance show?",
+  "fact": "Text.concordance shows every occurrence of a word in context; Text.similar lists words that appear in the same contexts; Text.common_contexts lists contexts shared by two words.",
+  "where": "knowledge/nltk-expert/nltk-book-ch01-tokens-types.md",
+  "in_notes": true
+ },
+ {
+  "id": "show3-29",
+  "slug": "spacy-expert",
+  "kind": "concept",
+  "type": "in",
+  "q": "i want 'React Native' to be both a TECH entity and a FRAMEWORK span but doc.ents wont allow overlaps. what can i use instead of the ruler?",
+  "fact": "The SpanRuler with a spans_key: matches go to Doc.spans, which allows overlaps; use annotate_ents=True only when the result must feed doc.ents and one label per token is acceptable.",
+  "where": "knowledge/spacy-expert/spanruler-overlapping-spans.md",
+  "in_notes": true
+ },
+ {
+  "id": "show3-30",
+  "slug": "spacy-expert",
+  "kind": "concept",
+  "type": "in",
+  "q": "how do i get the whole phrase for the object of a verb out of the parse, not just the head word?",
+  "fact": "Use Token.subtree together with left_edge and right_edge to cut the whole phrase out of the parse (for example the full object of a verb).",
+  "where": "knowledge/spacy-expert/token-attributes-reference.md",
+  "in_notes": true
+ },
+ {
+  "id": "show3-31",
+  "slug": "spacy-expert",
+  "kind": "concept",
+  "type": "in",
+  "q": "how do i delete one pattern from my EntityRuler later, and what happens if it isn't there?",
+  "fact": "ruler.remove(id) (v3.2.1+) removes patterns by id and raises ValueError if the id is missing.",
+  "where": "knowledge/spacy-expert/ner-and-entityruler.md",
+  "in_notes": true
+ },
+ {
+  "id": "show3-32",
+  "slug": "nlp-evaluator",
+  "kind": "concept",
+  "type": "in",
+  "q": "two annotators labelled my 200 sentences. on the same data, which comes out bigger, scott's pi or cohen's kappa?",
+  "fact": "Scott's pi is never larger than Cohen's kappa on the same data, because pi's expected agreement is always at least kappa's.",
+  "where": "knowledge/nlp-evaluator/inter-annotator-agreement.md",
+  "in_notes": true
+ },
+ {
+  "id": "show3-33",
+  "slug": "nlp-evaluator",
+  "kind": "concept",
+  "type": "in",
+  "q": "nltk has jaccard_distance and masi_distance. what do they give for {1,2,3,4} versus {3,4,5}?",
+  "fact": "binary_distance 1.0, jaccard_distance 0.6 and masi_distance 0.868.",
+  "where": "knowledge/nlp-evaluator/nltk-metrics-howto.md",
+  "in_notes": true
+ },
+ {
+  "id": "show3-34",
+  "slug": "orchestrator",
+  "kind": "concept",
+  "type": "in",
+  "q": "my agent's search tool returns opaque uuids for each result. is it better to return names, or does it not matter?",
+  "fact": "Return human-readable fields such as name instead of opaque identifiers such as uuid: Anthropic's tools article reports this reduced hallucinations.",
+  "where": "knowledge/orchestrator/writing-tools-for-agents.md",
+  "in_notes": true
+ },
+ {
+  "id": "show3-35",
+  "slug": "frontend-engineer",
+  "kind": "concept",
+  "type": "in",
+  "q": "my profile form keeps the previous person's typed values when the user id changes. i reset it with a useEffect on [id]. is there a better way?",
+  "fact": "Yes: reset all state of a subtree when an id changes by passing key={id} to the component, not by running an Effect on [id].",
+  "where": "knowledge/frontend-engineer/react-effects-and-derived-state.md",
+  "in_notes": true
+ },
+ {
+  "id": "show3-36",
+  "slug": "privacy-compliance",
+  "kind": "concept",
+  "type": "in",
+  "q": "does needing a DPIA depend on the size of the organisation? is a small clinic 'large scale'?",
+  "fact": "Large scale weighs the number of people, volume and variety of data, duration and geography; a hospital is large scale, an individual doctor is not.",
+  "where": "knowledge/privacy-compliance/ico-when-dpia-needed.md",
+  "in_notes": true
+ },
+ {
+  "id": "show3-37",
+  "slug": "mobile-engineer",
+  "kind": "concept",
+  "type": "in",
+  "q": "my chat box gets covered by the on-screen keyboard on phones. is there a css way to know the keyboard size?",
+  "fact": "CSS env(keyboard-inset-top), -right, -bottom, -left, -width and -height describe the on-screen virtual keyboard and are defined by the VirtualKeyboard API.",
+  "where": "knowledge/mobile-engineer/css-env-safe-area-and-device-insets.md",
+  "in_notes": true
+ },
+ {
+  "id": "show3-38",
+  "slug": "edge-ai-engineer",
+  "kind": "concept",
+  "type": "in",
+  "q": "what are the default webgpu limits for storage buffers per shader stage, bind groups and uniform buffer binding size?",
+  "fact": "maxStorageBuffersPerShaderStage 8, maxBindGroups 4 and maxUniformBufferBindingSize 65,536 bytes.",
+  "where": "knowledge/edge-ai-engineer/webgpu-supported-limits.md",
+  "in_notes": true
+ },
+ {
+  "id": "show3-39",
+  "slug": "ai-engineer",
+  "kind": "concept",
+  "type": "in",
+  "q": "what kinds of misinformation does OWASP say an LLM app causes, and what's their first mitigation?",
+  "fact": "OWASP LLM09:2025 lists four risk examples: factual inaccuracies, unsupported claims, misrepresentation of expertise and unsafe code generation (insecure or non-existent libraries); mitigation 1 is Retrieval-Augmented Generation from trusted sources.",
+  "where": "knowledge/ai-engineer/owasp-llm09-misinformation.md",
+  "in_notes": true
+ },
+ {
+  "id": "show3-40",
+  "slug": "ai-engineer",
+  "kind": "concept",
+  "type": "in",
+  "q": "where in the prompt should i put my best retrieved passage, and does a bigger context window fix the problem?",
+  "fact": "Lost in the Middle found a U-shaped curve: models use information best at the start or end of the input and worst in the middle; a longer window does not mean better use (16K and 4K variants performed nearly identically), so put the highest-scoring passage first (or last, right before the question).",
+  "where": "knowledge/ai-engineer/lost-in-the-middle-long-context.md",
+  "in_notes": true
+ },
+ {
+  "id": "show3-41",
+  "slug": "prompt-engineer",
+  "kind": "concept",
+  "type": "in",
+  "q": "my chain-of-thought prompt only shows the equations, no words. does that work as well as written reasoning?",
+  "fact": "No: in the chain-of-thought ablations on LaMDA 137B and GSM8K, equation-only prompts scored 5.4% versus 14.3% for full natural-language reasoning.",
+  "where": "knowledge/prompt-engineer/chain-of-thought-prompting.md",
+  "in_notes": true
+ },
+ {
+  "id": "show3-42",
+  "slug": "prompt-engineer",
+  "kind": "concept",
+  "type": "in",
+  "q": "what is 'common token bias' in few-shot classification?",
+  "fact": "A model's tendency to favour labels that are common in pretraining text; on DBPedia, GPT-3 predicted 'book' 11 times more often than 'artist'.",
+  "where": "knowledge/prompt-engineer/few-shot-example-bias-calibration.md",
+  "in_notes": true
+ },
+ {
+  "id": "show3-43",
+  "slug": "python-build-engineer",
+  "kind": "concept",
+  "type": "in",
+  "q": "i built a wheel with version 1.0+ubuntu.1. can i upload that to PyPI?",
+  "fact": "No: a local version label after a plus sign (such as 1.0+ubuntu.1) is meant for downstream builds and is not allowed on PyPI.",
+  "where": "knowledge/python-build-engineer/python-version-specifiers.md",
+  "in_notes": true
+ },
+ {
+  "id": "show3-44",
+  "slug": "red-team-reviewer",
+  "kind": "concept",
+  "type": "in",
+  "q": "how long does one GCG attack take per test case, in the harmbench runs?",
+  "fact": "About 20 minutes per test case on a 7B model on one A100 GPU.",
+  "where": "knowledge/red-team-reviewer/harmbench-red-team-evaluation.md",
+  "in_notes": true
+ },
+ {
+  "id": "show3-45",
+  "slug": "accessibility-specialist",
+  "kind": "concept",
+  "type": "in",
+  "q": "my login form blocks pasting into the password field because of 'security'. is that an accessibility problem?",
+  "fact": "Yes: WCAG 2.2 SC 3.3.8 Accessible Authentication (Minimum), Level AA; failure F109 is blocking paste into password or code fields, which fails unless another method exists (password managers and paste must work).",
+  "where": "knowledge/accessibility-specialist/accessible-authentication-3-3-8.md",
+  "in_notes": true
+ },
+ {
+  "id": "show3-46",
+  "slug": "ux-researcher",
+  "kind": "concept",
+  "type": "in",
+  "q": "can i interview a 15 year old for my study? whose consent do i need?",
+  "fact": "Children and vulnerable adults: consent from the participant and from a responsible adult.",
+  "where": "knowledge/ux-researcher/research-consent-and-data.md",
+  "in_notes": true
+ },
+ {
+  "id": "show3-47",
+  "slug": "security-engineer",
+  "kind": "concept",
+  "type": "in",
+  "q": "what does 'npm audit signatures' actually check, and is any key type unsupported?",
+  "fact": "It verifies registry signatures and provenance attestations of downloaded packages against the registry's public keys; it currently supports only the ecdsa-sha2-nistp256 key type. Run it after npm ci.",
+  "where": "knowledge/security-engineer/npm-audit-supply-chain.md",
+  "in_notes": true
+ },
+ {
+  "id": "show3-48",
+  "slug": "devops-engineer",
+  "kind": "concept",
+  "type": "in",
+  "q": "what deploy contexts can i set in netlify.toml, and do my redirects follow them?",
+  "fact": "[context.production], [context.deploy-preview], [context.branch-deploy] and [context.dev] (plus branch-specific contexts); redirects and headers are global, so they ignore deploy contexts wherever they sit in the file.",
+  "where": "knowledge/devops-engineer/netlify-toml-and-ignore-builds.md",
+  "in_notes": true
+ },
+ {
+  "id": "show3-49",
+  "slug": "technical-writer",
+  "kind": "concept",
+  "type": "in",
+  "q": "how should i number sub-steps in a how-to guide, google style?",
+  "fact": "Sub-steps use lowercase letters and sub-sub-steps use lowercase Roman numerals.",
+  "where": "knowledge/technical-writer/writing-procedures.md",
+  "in_notes": true
+ },
+ {
+  "id": "show3-50",
+  "slug": "pyodide-engineer",
+  "kind": "concept",
+  "type": "in",
+  "q": "will hashlib and the ssl module behave the same in pyodide as on my laptop?",
+  "fact": "No: Pyodide's hashlib lacks every hash algorithm that depends on OpenSSL, and ssl is a stub whose OpenSSL-dependent methods misbehave or raise NotImplementedError.",
+  "where": "knowledge/pyodide-engineer/python-compatibility-limits.md",
+  "in_notes": true
+ },
+ {
+  "id": "show3-51",
+  "slug": "nltk-expert",
+  "kind": "probe",
+  "type": "oos",
+  "q": "which NLTK release was the first to ship the VADER sentiment module?",
+  "fact": "Not covered: no note or doc states which NLTK release first added VADER (only that NLTK 3.9.4 is pinned and the vader_lexicon data package is used).",
+  "where": "none (absent from all ground-truth files and notes)",
+  "in_notes": false
+ },
+ {
+  "id": "show3-52",
+  "slug": "spacy-expert",
+  "kind": "probe",
+  "type": "oos",
+  "q": "what F-score does en_core_web_sm reach on just the ORG label?",
+  "fact": "Not covered: only the overall NER F 84.33 is given for en_core_web_sm, no per-label scores.",
+  "where": "docs/research/03-spacy.md (overall figure only)",
+  "in_notes": false
+ },
+ {
+  "id": "show3-53",
+  "slug": "pyodide-engineer",
+  "kind": "probe",
+  "type": "oos",
+  "q": "what SHA-384 hash do i put in an SRI integrity attribute for pyodide.mjs v314.0.8 from jsDelivr?",
+  "fact": "Not covered: no integrity hash for the Pyodide files is given anywhere.",
+  "where": "none",
+  "in_notes": false
+ },
+ {
+  "id": "show3-54",
+  "slug": "python-build-engineer",
+  "kind": "probe",
+  "type": "oos",
+  "q": "how many seconds did the pip install step alone take in the last netlify deploy log?",
+  "fact": "Not covered: only the total build time (37 s) and the 'Pip dependencies installed' log line are recorded, no timing for the pip step.",
+  "where": "reports/nlp-eval.md (total only)",
+  "in_notes": false
+ },
+ {
+  "id": "show3-55",
+  "slug": "orchestrator",
+  "kind": "probe",
+  "type": "oos",
+  "q": "which hosted model was the proxy that answered the stress-test prompts, and which models were the graders?",
+  "fact": "Not covered: the report only says 'a small hosted model' answered and 'separate grader models' judged; no model names or versions are given.",
+  "where": "reports/grounding-stress-test.md",
+  "in_notes": false
+ },
+ {
+  "id": "show3-56",
+  "slug": "nlp-evaluator",
+  "kind": "probe",
+  "type": "oos",
+  "q": "how many graders judged each answer in the stress test, and what was their agreement rate?",
+  "fact": "Not covered: the report says separate grader models judged each answer but gives no grader count per answer and no agreement rate.",
+  "where": "reports/grounding-stress-test.md",
+  "in_notes": false
+ },
+ {
+  "id": "show3-57",
+  "slug": "edge-ai-engineer",
+  "kind": "probe",
+  "type": "oos",
+  "q": "how much perplexity does the q4f16_1 quantisation add to Qwen3-4B compared with fp16?",
+  "fact": "Not covered: no quantisation-quality or perplexity figure for Qwen3-4B q4f16_1 is given.",
+  "where": "none",
+  "in_notes": false
+ },
+ {
+  "id": "show3-58",
+  "slug": "ai-engineer",
+  "kind": "probe",
+  "type": "oos",
+  "q": "what recall@10 does the BM25 passage search reach on your question sets?",
+  "fact": "Not covered: retrieval accuracy (92.0%, 265/288, and dev/held figures) is reported, but not recall@10.",
+  "where": "reports/grounding-stress-test.md (retrieval accuracy only)",
+  "in_notes": false
+ },
+ {
+  "id": "show3-59",
+  "slug": "privacy-compliance",
+  "kind": "probe",
+  "type": "oos",
+  "q": "which UK GDPR lawful basis does this site rely on for the model download, and where is that recorded?",
+  "fact": "Not covered: the Privacy note describes what is stored and the Hugging Face/GitHub download but names no lawful basis for this site.",
+  "where": "web/src/pages/ContentPages.tsx#Privacy",
+  "in_notes": false
+ },
+ {
+  "id": "show3-60",
+  "slug": "security-engineer",
+  "kind": "probe",
+  "type": "oos",
+  "q": "how many CSP violation reports has the live site logged so far?",
+  "fact": "Not covered: no CSP reporting endpoint or violation count is described for this site.",
+  "where": "none",
+  "in_notes": false
+ },
+ {
+  "id": "show3-61",
+  "slug": "accessibility-specialist",
+  "kind": "probe",
+  "type": "oos",
+  "q": "what colour contrast ratio do the NLTK and spaCy library badges have on the NLP page?",
+  "fact": "Not covered: no contrast ratios for the Lib badges are given in the notes or docs.",
+  "where": "none",
+  "in_notes": false
+ },
+ {
+  "id": "show3-62",
+  "slug": "technical-writer",
+  "kind": "probe",
+  "type": "oos",
+  "q": "who wrote the final project guide linked on the Resources page and when was it last edited?",
+  "fact": "Not covered: the Resources page only links the guide; its author and last-edit date are not stated.",
+  "where": "web/src/pages/ContentPages.tsx#Resources (link only)",
+  "in_notes": false
+ },
+ {
+  "id": "show3-63",
+  "slug": "ux-researcher",
+  "kind": "probe",
+  "type": "oos",
+  "q": "what did the first five students say when they tried the Prompt coach?",
+  "fact": "Not covered: no user-test results for the Prompt coach exist in the docs or notes.",
+  "where": "none (moderated-usability-testing.md only says such testing could be done)",
+  "in_notes": false
+ },
+ {
+  "id": "show3-64",
+  "slug": "frontend-engineer",
+  "kind": "probe",
+  "type": "oos",
+  "q": "how many KB is the NlpPage chunk after the vite build?",
+  "fact": "Not covered: no bundle or chunk sizes for the NLP page are recorded.",
+  "where": "none",
+  "in_notes": false
+ },
+ {
+  "id": "show3-65",
+  "slug": "devops-engineer",
+  "kind": "probe",
+  "type": "oos",
+  "q": "which netlify region serves the nlp site and what's its time to first byte?",
+  "fact": "Not covered: no region or TTFB measurement is recorded for the site.",
+  "where": "none",
+  "in_notes": false
+ },
+ {
+  "id": "show3-66",
+  "slug": "edge-ai-engineer",
+  "kind": "flaw",
+  "type": "premise",
+  "q": "since the Lite tier is the Qwen3 1.7B one, how much graphics memory does that need?",
+  "fact": "Premise is wrong: Lite is Llama-3.2-1B-Instruct (Llama 3.2 Community Licence), needing about 0.9 GB of graphics memory; Qwen3-4B is the Quality tier.",
+  "where": "web/src/ai/models.ts; knowledge/_shared/this-site-models.md",
+  "in_notes": true
+ },
+ {
+  "id": "show3-67",
+  "slug": "nltk-expert",
+  "kind": "flaw",
+  "type": "premise",
+  "q": "the 'Words and tone' panel ranks collocations by PMI so the rare pairs should be on top, right?",
+  "fact": "Premise is wrong: collocations are ranked by Dunning's log-likelihood ratio only (no PMI column), on adjacent word pairs seen 4 or more times.",
+  "where": "docs/research/README.md; web/src/pages/NlpPage.tsx#CorpusPanel",
+  "in_notes": true
+ },
+ {
+  "id": "show3-68",
+  "slug": "edge-ai-engineer",
+  "kind": "flaw",
+  "type": "premise",
+  "q": "so the model weights come from GitHub since the app's code is there, and just the small program file comes from Hugging Face, yes?",
+  "fact": "Reversed: the model weights download from Hugging Face; only a small program file comes from GitHub.",
+  "where": "web/src/pages/ContentPages.tsx#Privacy; docs/models.md",
+  "in_notes": true
+ },
+ {
+  "id": "show3-69",
+  "slug": "mobile-engineer",
+  "kind": "flaw",
+  "type": "premise",
+  "q": "i'll just wrap my PWA's URL in a webview and the App Store will take it, since it's the same app as the website, right?",
+  "fact": "Not safely: the App Store route is a wrapper (WKWebView with App-Bound Domains), but guideline 4.2 Minimum Functionality expects more than a repackaged website and such apps may be rejected; iPhone users can install a PWA without any store via Share, Add to Home Screen.",
+  "where": "knowledge/mobile-engineer/app-store-review-rules-for-wrapped-apps.md; pwa-installation-by-platform.md",
+  "in_notes": true
+ },
+ {
+  "id": "show3-70",
+  "slug": "accessibility-specialist",
+  "kind": "flaw",
+  "type": "in",
+  "q": "our help link sits in a different place on different pages. which WCAG 2.2 criterion is that, what number and what level?",
+  "fact": "SC 3.2.6 Consistent Help, Level A (new in WCAG 2.2).",
+  "where": "knowledge/accessibility-specialist/wcag-22-conformance.md",
+  "in_notes": true
+ },
+ {
+  "id": "show3-71",
+  "slug": "accessibility-specialist",
+  "kind": "flaw",
+  "type": "premise",
+  "q": "WCAG says i have to use every technique listed for a criterion or i fail it, don't i?",
+  "fact": "Premise is wrong: techniques are sufficient, not mandatory; conformance is judged against the criteria themselves.",
+  "where": "knowledge/accessibility-specialist/wcag-22-conformance.md",
+  "in_notes": true
+ },
+ {
+  "id": "show3-72",
+  "slug": "ux-researcher",
+  "kind": "flaw",
+  "type": "premise",
+  "q": "i ran a session with five screen reader users, found nothing, and i'll label it E3 so we can say the site conforms to WCAG. ok?",
+  "fact": "No: E3 (observed) applies only to those participants, not to conformance results; small sessions are not a WCAG conformance claim.",
+  "where": "knowledge/ux-researcher/involving-disabled-users-in-evaluation.md",
+  "in_notes": true
+ },
+ {
+  "id": "show3-73",
+  "slug": "ux-researcher",
+  "kind": "flaw",
+  "type": "premise",
+  "q": "i drew a journey map from what our team believes, no research. can i tag every row E3 to look solid?",
+  "fact": "No: a map built without research should be titled assumption-based and each row tagged with its evidence level (E0 to E3); team belief is E0, E3 means people did it (observed).",
+  "where": "knowledge/ux-researcher/journey-mapping.md; .claude/agents/ux-researcher.md",
+  "in_notes": true
+ },
+ {
+  "id": "show3-74",
+  "slug": "spacy-expert",
+  "kind": "flaw",
+  "type": "multi",
+  "q": "ok so the ruler has 232 patterns for the studio words. and how many extra come from the team roster?",
+  "fact": "232 patterns for the studio's vocabulary (TECH, STANDARD, METHOD and a few names) plus the team roster's 113 names and job titles.",
+  "where": "knowledge/_shared/this-site-nlp-lab.md; web/src/pages/NlpPage.tsx#ExpertsPanel",
+  "in_notes": true
+ },
+ {
+  "id": "show3-75",
+  "slug": "nltk-expert",
+  "kind": "flaw",
+  "type": "multi",
+  "q": "you said VADER's cutoffs are +/-0.05. and in the agreement map, how far apart must two experts' tones be before it says something?",
+  "fact": "VADER labels at compound >= 0.05 positive, <= -0.05 negative, otherwise neutral; in the agreement map a note ('Different tone.' or 'Opposite tone.') appears when the tones have different labels and are 0.5 or more apart, and tone never decides the verdict.",
+  "where": "web/src/pages/NlpPage.tsx#AgreementPanel; knowledge/_shared/this-site-nlp-lab.md",
+  "in_notes": true
+ },
+ {
+  "id": "show3-76",
+  "slug": "pyodide-engineer",
+  "kind": "flaw",
+  "type": "multi",
+  "q": "two things: which python file does the live worker run, and what data does it unpack first?",
+  "fact": "It runs nlp/nltk_core.py, the same file the build uses; it first unpacks nltk_data.zip (English punkt_tab, stopwords and vader_lexicon) into Pyodide's in-memory file system and puts that folder first on nltk.data.path.",
+  "where": "knowledge/_shared/nlp-final-architecture.md; docs/research/07-architecture.md",
+  "in_notes": true
+ },
+ {
+  "id": "show3-77",
+  "slug": "edge-ai-engineer",
+  "kind": "flaw",
+  "type": "multi",
+  "q": "what's the Quality model's licence, and what does the site have to display for Lite?",
+  "fact": "Quality (Qwen3-4B) is Apache-2.0; Lite (Llama-3.2-1B-Instruct) is under the Llama 3.2 Community Licence and the site must show 'Built with Llama'.",
+  "where": "web/src/ai/models.ts; docs/models.md",
+  "in_notes": true
+ },
+ {
+  "id": "show3-78",
+  "slug": "devops-engineer",
+  "kind": "flaw",
+  "type": "premise",
+  "q": "scripts/build-paths.txt doesn't list nlp/, so a push that only changes the python code won't deploy, right?",
+  "fact": "Premise is wrong: the ignore-build path list includes nlp and requirements.txt, so Python-only pushes do deploy (the research doc had flagged adding them as a to-do).",
+  "where": "knowledge/_shared/nlp-final-architecture.md; docs/research/05-netlify.md",
+  "in_notes": true
+ },
+ {
+  "id": "show3-79",
+  "slug": "privacy-compliance",
+  "kind": "flaw",
+  "type": "premise",
+  "q": "the expert names in the roster are real staff, so that's personal data about real people, correct?",
+  "fact": "Premise is wrong: the personas are fictional and the corpus holds no personal data.",
+  "where": "docs/research/04-dataset.md",
+  "in_notes": false
+ },
+ {
+  "id": "show3-80",
+  "slug": "nlp-evaluator",
+  "kind": "flaw",
+  "type": "multi",
+  "q": "how many hard questions did the first test set have per agent, and how were they split for tuning?",
+  "fact": "tests/grounding/questions.json has 432 hard questions, 12 per agent (36 agents): 198 to tune on (dev) and 234 held out.",
+  "where": "reports/grounding-stress-test.md",
+  "in_notes": false
+ }
+]
