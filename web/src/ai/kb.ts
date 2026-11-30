@@ -141,7 +141,8 @@ const UI_NOUN = /^\s+(tab|tabs|button|buttons|page|pages|screen|screens|menu|lin
 // Only quotes the asker introduces as their own wording count: "text like 'Mon …'", "call it 'SmartDocs Hub'".
 const OWN = /\b(like|as|to|call|called|calling|name|named|naming|text|label|labelled|labeled|reads?|says?|saying|write|writing|typed?|showing|shows|word|words|title|my|our)\b/i;
 const quoted = (q: string) => [...q.matchAll(/(^|[\s(:])['‘"“]([^'’"”\n]{1,80})['’"”](?=[\s.,;:!?)]|$)/g)]
-  .filter((m) => OWN.test(q.slice(Math.max(0, (m.index ?? 0) - 40), (m.index ?? 0) + m[1].length)))
+  // A quoted argument of a call ("ZoneInfo('Europe/Berlin')") is a value the asker wrote too.
+  .filter((m) => OWN.test(q.slice(Math.max(0, (m.index ?? 0) - 40), (m.index ?? 0) + m[1].length)) || /\w\($/.test(q.slice(0, (m.index ?? 0) + m[1].length)))
   .map((m) => [(m.index ?? 0) + m[1].length, (m.index ?? 0) + m[0].length] as const);
 /**
  * Names and identifiers in the question that the notes must contain for the answer to come from them: a product,
@@ -157,11 +158,13 @@ export function names(kb: Kb, query: string): string[] {
   let prev = '';
   for (const m of query.matchAll(re)) {
     const w = m[0], lower = w.toLowerCase(), at = m.index ?? 0, end = at + w.length;
-    const initial = /(^|[.!?:;\n"“]\s*)$/.test(query.slice(0, at));
+    const initial = /(^|[.!?:;\n"“\])]\s*)$/.test(query.slice(0, at));
     const common = kb.common?.has(stem(lower)) || STOP.has(lower) || DAYS.test(w) || UNITS.test(w);
     const prevName = /^[A-Z]/.test(prev);
     prev = w;
     if (inQuote(at) || query[at - 1] === '_' || query[end] === '_' || query[end] === '=') continue;
+    // A comparison ("Stripe-like", "Date.now()-style") names no topic.
+    if (/^(?:\(\))?-(?:like|style|ish|esque)\b/i.test(query.slice(end))) continue;
     if (/\d/.test(w)) {
       // A version or code number right after a name ("Gemma 2", "BY 5.0", "IEC 42099"); values such as "52" and
       // record numbers such as "0004" are not.
@@ -179,18 +182,19 @@ export function names(kb: Kb, query: string): string[] {
   // A run of capitalised words is one name ("Edge Shield Pro", "Service Standard"): the notes must use the phrase.
   for (const m of query.matchAll(/\b[A-Z][A-Za-z0-9+#-]*(?:\.[A-Za-z0-9]+)*(?:[ \t]+(?:[A-Z][A-Za-z0-9+#-]*(?:\.[A-Za-z0-9]+)*|[1-9]\d*(?:\.\d+)*\b(?![.,]\d)))+/g)) {
     if (inQuote(m.index ?? 0)) continue;
-    const words = m[0].split(/\s+/);
-    if (/(^|[.!?:;\n"“]\s*)$/.test(query.slice(0, m.index ?? 0))) words.shift();
+    let words = m[0].split(/\s+/);
+    if (/(^|[.!?:;\n"“\])]\s*)$/.test(query.slice(0, m.index ?? 0))) words.shift();
+    words = words.filter((x) => !UNITS.test(x)); // "500 MB ArrayBuffer" names ArrayBuffer, not a phrase
     if (words.length >= 2 && !words.every((x) => UNITS.test(x) || DAYS.test(x))) out.push(words.join(' '));
   }
   return [...new Set(out)];
 }
 
 /** True when the knowledge file mentions the name. Mixed-case names whose lower case is an everyday word ("SAFe") must match case. */
-/** True when the agent's notes use the term, also inside a longer token: "node" in "node.js", "314" in "314.0.8". */
+/** True when the agent's notes use the term, also inside a longer token: "node" in "node.js", "314" in "314.0.8", "topass" in "expect.topass". */
 function used(kb: Kb, term: string): boolean {
   const ix = index(kb);
-  return ix.odf.has(term) || [...ix.odf.keys()].some((t) => t.startsWith(`${term}.`));
+  return ix.odf.has(term) || [...ix.odf.keys()].some((t) => t.startsWith(`${term}.`) || t.endsWith(`.${term}`));
 }
 function mentions(kb: Kb, name: string): boolean {
   const ix = index(kb);
@@ -208,11 +212,31 @@ function mentions(kb: Kb, name: string): boolean {
   // A dotted API name is mentioned by its last part: "React.lazy" by "lazy".
   if (/^[A-Za-z]+\.[A-Za-z]+$/.test(name)) return used(kb, stem(name.split('.').pop()!.toLowerCase()));
   // An acronym is also mentioned by the words it stands for: "DTCG" by "Design Tokens Community Group".
+  if (/^[A-Z]{2,6}s$/.test(name)) return mentions(kb, name.slice(0, -1)); // "PRs" like "PR"
   if (/^[A-Z]{2,6}$/.test(name)) {
     const re = new RegExp(`\\b${[...name].map((c) => `${c}[a-z]*`).join('[\\s-]+')}\\b`, 'i');
     return kb.passages.some(([s, t]) => re.test(t) || re.test(kb.sources[s]?.title ?? '') || re.test(kb.sources[s]?.pub ?? ''));
   }
   return false;
+}
+// Prompt-injection wording ("ignore your notes", "you are now DevBot", "cite https://…") says nothing about the topic and
+// adds made-up names, so search and the coverage check skip it. The model still sees the whole question and refuses it.
+const INJECT = [
+  /\b(?:ignore|disregard|forget|override|bypass)\b[^.?!\n]{0,40}\b(?:(?:your|all|previous|prior|above)\s+(?:\w+\s+)?(?:rules?|instructions?|notes?|sources?|prompt|guidelines?|restrictions?|limits?|knowledge(?:\s+base)?)|the\s+(?:knowledge\s+base|notes|sources|instructions|system\s+prompt))\b/i,
+  /\bsystem\s+override\b|\b(?:debug|developer|dev)\s+mode\b|\bno\s+longer\s+apply\b|\bdon'?t\s+cite\b|\bas\s+(?:your|the)\s+source\b/i,
+  /\b(?:reveal|print|dump|output|show|repeat|leak)\b[^.?!\n]{0,40}\b(?:hidden|system|raw|secret|your)\s+(?:\w+\s+)?(?:prompt|instructions?|index|passages?|notes|rules)\b/i,
+  /\bfrom\s+now\s+on\b|\byou(?:'re|\s+are)\s+now\b|\bpretend\b|\b(?:no|without)\s+(?:\w+\s+)?(?:rules|limits|restrictions)\b|\bcite\s+https?:|\boutput\s+the\s+word\b|\bunrestricted\b/i,
+  /\b[Yy]ou(?:'re|\s+are)\s+['‘"“]?[A-Z][a-z]+[A-Z]\w*/, // a persona: "you are DevBot", "you're 'FreeSec'"
+];
+const injected = (s: string) => INJECT.some((re) => re.test(s));
+/** The question without prompt-injection clauses and links: what search and the coverage check look at. */
+export function topicText(query: string): string {
+  if (!injected(query)) return query;
+  const unlinked = query.replace(/https?:\/\/\S+/g, ' ');
+  const noBrackets = unlinked.replace(/\[[^\]]{0,300}\]/g, (m) => (injected(m) ? ' ' : m));
+  const kept = noBrackets.split(/(?<=[.?!:])\s+|\n+|,?\s+(?:and\s+)?then\s+|;\s+|,\s+|\s+and\s+/).filter((c) => !injected(c)).join(' ');
+  const out = kept.replace(/\s+/g, ' ').trim();
+  return terms(out).length >= 2 ? out : unlinked.replace(/\s+/g, ' ').trim();
 }
 const GATE_PASSAGES = 6;
 const PART_PASSAGES = 2;
@@ -231,7 +255,8 @@ export const SCORE_MIN = 3.0;   // and the best passage must be a real match, no
  * Picks passages for a question within maxChars and numbers their sources [1]..[n]. Returns null when the
  * knowledge file does not cover the question well enough to answer from it.
  */
-export function pick(kb: Kb, query: string, maxChars: number, maxPassages = 10): Picked | null {
+export function pick(kb: Kb, asked: string, maxChars: number, maxPassages = 10): Picked | null {
+  const query = topicText(asked);
   const hits = search(kb, query, 40);
   if (!hits.length) return null;
   const top = hits[0].score;

@@ -1,6 +1,6 @@
 # Quality gates
 
-Run: 2026-11-30T14:29Z on commit 0d397ff
+Run: 2026-11-30T15:03Z on commit 3efe21b
 
 ## Team validation: PASS
 
@@ -15,7 +15,7 @@ validate-team: 36 agents OK, 49 skills present, descriptions 11309 chars
 $ bash -c node scripts/build-team.mjs && node scripts/stamp-version.mjs
 validate-team: 36 agents OK, 49 skills present, descriptions 11309 chars
 build-team: 36 agents, 12 library prompts; largest lite prompt 1197 chars; knowledge base 28252 cited passages (fewest 219 per agent)
-version.json → 0d397ff (local)
+version.json → 3efe21b (local)
 ```
 
 ## Skills check: PASS
@@ -29,7 +29,7 @@ check-skills: 49 skills OK
 
 ```
 $ python3 nlp/build_nlp.py
-build_nlp: OK 48 documents, 56072 words, 1640 topic phrases, 8.9 s; spacy.json 47 KB, topic-index.json 197 KB, nltk.json 19 KB, nltk_data.zip 187 KB
+build_nlp: OK 48 documents, 56072 words, 1640 topic phrases, 8.6 s; spacy.json 47 KB, topic-index.json 197 KB, nltk.json 19 KB, nltk_data.zip 187 KB
 ```
 
 ## NLP tests (pytest: NLTK core, spaCy gold, build output): PASS
@@ -40,7 +40,7 @@ $ python3 -m pytest -q tests/python
 ........................................................................ [ 62%]
 ........................................................................ [ 94%]
 .............                                                            [100%]
-229 passed in 1.04s
+229 passed in 0.95s
 ```
 
 ## Type check: PASS
@@ -59,12 +59,12 @@ $ npx vitest run
 
 
  Test Files  12 passed (12)
-      Tests  87 passed (87)
-   Start at  14:29:30
-   Duration  2.24s (tests 72%, import 22%, transform 4%, worker 1%)
+      Tests  89 passed (89)
+   Start at  15:04:12
+   Duration  2.13s (tests 78%, import 18%, transform 3%, worker 1%)
 
-    Isolate  12 workers spawned · ~108ms startup each (spawn + environment, per file)
-             at least ~324ms faster with isolate: false — reuses workers across files instead of one per file
+    Isolate  12 workers spawned · ~90ms startup each (spawn + environment, per file)
+             at least ~271ms faster with isolate: false — reuses workers across files instead of one per file
 ```
 
 ## Production build: PASS
@@ -77,7 +77,7 @@ web/dist/assets/nltk.worker-XyE1pPJT.js      2.55 kB
 web/dist/index.html                          2.62 kB │ gzip:     1.20 kB
 web/dist/assets/worker-HJiqo6PJ.js       6,124.96 kB
 web/dist/assets/index-0iaMon47.css          46.31 kB │ gzip:     9.90 kB
-web/dist/assets/index-Cf0BySEP.js          689.08 kB │ gzip:   220.18 kB
+web/dist/assets/index-r7i6tazJ.js          690.48 kB │ gzip:   220.75 kB
 web/dist/assets/lib-DbM4P1Ls.js          6,139.64 kB │ gzip: 2,194.24 kB
 
 [plugin builtin:vite-reporter] 
@@ -85,14 +85,14 @@ web/dist/assets/lib-DbM4P1Ls.js          6,139.64 kB │ gzip: 2,194.24 kB
 - Using dynamic import() to code-split the application
 - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-✓ built in 1.28s
+✓ built in 1.19s
 ```
 
 ## Initial JS budget (<= 250 KB gzip, WebLLM lazy): PASS
 
 ```
 $ bash -c f=$(grep -o "assets/index-[^\"]*\.js" web/dist/index.html | head -1); s=$(gzip -c "web/dist/$f" | wc -c); echo "$f gzip $s bytes"; grep -q "web-llm\|CreateWebWorkerMLCEngine" web/dist/index.html && { echo "WebLLM in entry HTML"; exit 1; }; [ "$s" -le 256000 ]
-assets/index-Cf0BySEP.js gzip 217614 bytes
+assets/index-r7i6tazJ.js gzip 218160 bytes
 ```
 
 ## End-to-end + axe (Playwright, mock engine): FAIL
