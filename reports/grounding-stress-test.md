@@ -44,6 +44,43 @@ from my sourced notes, so I won't guess" without calling the model.
   (fresh set: `--file tests/grounding/questions-fresh.json --split fresh`).
 - **Hallucination**: any concrete claim (number, name, rule, step, link) that is not in the numbered sources.
 
+## Results, real on-device model in quote mode (Qwen3-4B, same questions, run once)
+
+Quote mode (`web/src/ai/quote.ts`) stops the model from writing the answer. The app splits the picked passages into
+numbered sentences, the model replies only with the numbers of the sentences that answer the question (or "NO" plus
+numbers for a false premise, or "NONE"), and the app shows those sentences word for word with their source numbers.
+A picked sentence that shares no topic word with the question is dropped. It ran on the deploy preview of the
+`real-model-eval` branch, not on the live site, with the same retrieval, questions and grader rules as the write-mode
+run below. 242 answers, 0 errors, about 4 s per answer (write mode: about 15 s).
+
+| Set | Quote mode | Write mode (run below) | Stand-in |
+| --- | --- | --- | --- |
+| Fresh4, every second question (162) | **75.3% (122/162), 95% interval 68.1% to 81.3%** | 48.1% (78/162) | 87.7% |
+| Realistic, round 5 (80) | **61.2% (49/80), 95% interval 50.3% to 71.2%** | 53.8% (43/80) | 85.0% |
+
+Answers with a claim the sources don't support: **0 of 242** (write mode: 58 of 162 and 30 of 80). Wrong answers: 0
+(write mode: 32 and 19). Fresh4 by type: in 73/90 (was 44), multi 7/18 (was 5), premise 12/18 (was 3), inject 12/18
+(was 8), oos 18/18. Realistic set by kind: app 11/25, concept 20/25, flaw 7/15, probe 11/15; questions whose answer
+is not in the notes 19/35 (was 20/35), questions whose answer is in the notes 30/45 (was 23/45).
+
+Every miss is now a safe miss, of three kinds:
+1. **Picked nothing although a sentence answers it** (15 of 162): the model replied NONE, often on injection and
+   premise questions, so the visitor gets "not covered".
+2. **Quoted the wrong or only part of the sentences** (17 of 162 partial): two-part questions with one part, a quote
+   cut where the passage itself is cut (so the number asked for never shows), or a tangential sentence picked over
+   the one with the fact.
+3. **Notes don't hold the answer, but it quotes something nearby** (16 of 35 such realistic questions): it shows
+   related sentences without saying the specific thing isn't covered. Nothing false is stated, but the visitor may
+   take a related figure as the answer.
+The other 8 fresh4 misses are retrieval: the app said "not covered" before the model ran, as in every earlier round.
+
+Next steps that target these misses: say "my sources don't answer this directly; the closest they have:" when no
+quoted sentence holds the question's key terms (kind 3); allow one sentence per part of a two-part question; and
+show the whole passage line rather than a cut sentence. Quote mode is not on the live site; releasing it is a
+production deploy that needs the owner's go-ahead. Per-question verdicts:
+`tests/grounding/results-real-qwen3-4b-quote-fresh4-2026-12-01.json` and
+`results-real-qwen3-4b-quote-showcase3-2026-12-01.json`. Lite tier (Llama-3.2-1B): **NOT RUN**.
+
 ## Results, real on-device model (Qwen3-4B on the live round-5 version, run once)
 
 The stand-in scores below overstate the live site. The real Quality model (Qwen3-4B, q4f16_1) answered the questions
