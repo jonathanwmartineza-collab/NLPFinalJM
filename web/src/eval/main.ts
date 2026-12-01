@@ -8,7 +8,7 @@ import type { TierId } from '../ai/models';
 
 type Q = { id: string; split: string; slug: string; type: string; q: string };
 type R = { id: string; tier: string; text: string; grounded?: string; stop: string; ms: number; error?: string };
-const KEY = 'real-model-eval-v1';
+const KEY = 'real-model-eval-quote-v1'; // quote mode (web/src/ai/quote.ts); v1 held the write-mode run
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const status = (t: string) => { $('status').textContent = t; };
 const log = (t: string) => { const el = $('log'); el.textContent = `${t}\n${el.textContent}`.slice(0, 20_000); };
@@ -68,6 +68,6 @@ $('run').onclick = async () => {
 $('stop').onclick = () => { stopped = true; };
 $('download').onclick = () => {
   const blob = new Blob([JSON.stringify(Object.values(load()), null, 1)], { type: 'application/json' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'real-model-results.json'; a.click();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'real-model-results-quote.json'; a.click();
 };
 $('clear').onclick = () => { if (confirm('Clear all saved results?')) { localStorage.removeItem(KEY); location.reload(); } };

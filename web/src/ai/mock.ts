@@ -16,6 +16,8 @@ export function mockReply(messages: { role: string; content: string }[], json: b
       ],
     });
   }
+  // Quote mode (web/src/ai/quote.ts): pick the first sentence.
+  if (sys.startsWith('You choose sentences')) return '1';
   // Test hooks (mock builds only): [[echo]] repeats the visitor's text, [[slow]] streams a long answer.
   const last = [...messages].reverse().find((m) => m.role === 'user')?.content ?? '';
   if (last.includes('[[echo]]')) return last.replace('[[echo]]', '');
