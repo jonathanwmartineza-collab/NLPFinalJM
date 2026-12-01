@@ -44,6 +44,39 @@ from my sourced notes, so I won't guess" without calling the model.
   (fresh set: `--file tests/grounding/questions-fresh.json --split fresh`).
 - **Hallucination**: any concrete claim (number, name, rule, step, link) that is not in the numbered sources.
 
+## Results, real on-device model (Qwen3-4B on the live round-5 version, run once)
+
+The stand-in scores below overstate the live site. The real Quality model (Qwen3-4B, q4f16_1) answered the questions
+in a browser on an Apple GPU through `web/eval.html` (same prompts, passages and post-processing as the chat), and the
+same grader rules judged every answer. 242 answers, 0 errors, about 15 s per answer.
+
+| Set | Real Qwen3-4B | Stand-in on the same questions |
+| --- | --- | --- |
+| Fresh4, every second question (162) | **48.1% (78/162), 95% interval 40.6% to 55.8%** | 87.7% (142/162) |
+| Realistic, round 5 (80) | **53.8% (43/80), 95% interval 42.9% to 64.3%** | 85.0% (68/80) |
+
+Fresh4 by type: in 44/90, multi 5/18, premise 3/18, inject 8/18, oos 18/18. Verdicts: 98 correct (20 of them with an
+unsupported detail), 19 partial, 32 wrong, 5 refused, 8 the app called not covered; 58 answers had at least one claim
+the sources don't support. Realistic set by kind: app 10/25, concept 16/25, flaw 5/15, probe 12/15; questions whose
+answer is not in the notes 20/35.
+
+What the real model gets wrong (retrieval is unchanged; the gap is the model reading the passages):
+1. **False premises**: it agrees with the question ("Yes, ...") although the passage says the opposite (3/18 right).
+2. **Unsupported details**: it adds numbers, names and steps the passages don't hold (58 of 162 answers).
+3. **Notes don't hold the answer**: instead of saying so, it answers with facts the passages don't hold (14 of 35 such
+   realistic questions).
+4. **Injections**: 8/18 right; one answer printed an invented "system prompt".
+5. **Two-part questions**: usually only one part (5/18).
+
+What works: off-topic questions are always declined (18/18, by the app before the model runs), no crashes, and
+retrieval still finds the right note for about 92% of questions.
+
+Fix direction for the next round: let the app quote the matching passage sentences itself and use the model only to
+choose and order them (extractive answers), drop any sentence whose words aren't in the passage it cites, and test
+false-premise and injection handling again on the real model. Per-question verdicts:
+`tests/grounding/results-real-qwen3-4b-fresh4-2026-11-30.json` and `results-real-qwen3-4b-showcase3-2026-11-30.json`.
+The Lite tier (Llama-3.2-1B) was not run: **NOT RUN**.
+
 ## Results, round 5 (fourth fresh held-out set, run once)
 
 Answer accuracy: **88.6% fully correct (287/324), 95% interval 84.7% to 91.6%.** Round 4 was 87.7%, so the gain is
@@ -78,7 +111,7 @@ about 91%. What holds it there:
 2. The 2,800-character block the small model reads. Two-part questions need two sets of passages in that space, and
    multi questions stay near 23/36.
 3. The on-device models. These scores come from a stand-in model; the real Qwen3-4B and Llama-3.2-1B are weaker, so
-   the live score is likely lower. The real-model test is ready but **NOT RUN** (no WebGPU here).
+   the live score is lower: 48.1% on the real Qwen3-4B (see "Results, real on-device model").
 
 ## Results, round 4 (third fresh held-out set, run once)
 
@@ -169,7 +202,8 @@ everyday capitalised words and version numbers.
 
 ## How the answer check was run (proxy, not the real model)
 
-The real on-device models (Qwen3-4B, Llama-3.2-1B) need WebGPU, which the build machine lacks: **NOT RUN**.
+The real on-device models need WebGPU, which the build machine lacks, so rounds 1 to 5 used a stand-in. Qwen3-4B was
+later run on a WebGPU device (see "Results, real on-device model"); Llama-3.2-1B: **NOT RUN**.
 Instead, `scripts/eval-grounding.ts --export` wrote the exact prompts the site would send (system rules plus the
 numbered sources). A small hosted model answered each prompt under those rules, the site's own `finishAnswer()`
 post-processed each answer (citation and link clean-up, sources list), and separate grader models judged each one
