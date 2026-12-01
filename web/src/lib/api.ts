@@ -8,6 +8,7 @@ import { loadKb, pick, retrievalQuery, notCoveredText, finishAnswer, stripSource
 import { routeQuestion } from '../ai/router';
 import { detectInjection, injectionNote } from '../ai/safety';
 import { LeakGuard, redactLeaks } from '../ai/leakguard';
+import { ANSWER_STYLE, sentences, quoteMessages, parsePick, quoteBody } from '../ai/quote';
 
 export class ApiError extends Error {
   constructor(public code: string, message: string, public resetAt?: string) { super(message); }
@@ -122,6 +123,24 @@ export function mergeSources(contribs: Contribution[]): { contributions: Contrib
   return { contributions: out, sources };
 }
 
+async function quoteAnswer(body: Extract<LocalRequest, { mode: 'chat' }>, picked: Picked, kb: Kb | undefined, name: string, onText: (t: string) => void, signal?: AbortSignal): Promise<StreamResult> {
+  const users = body.messages.filter((m) => m.role === 'user').map((m) => m.content);
+  const question = (users[users.length - 1] ?? '').slice(0, BUDGET.inputChars);
+  const sents = sentences(picked);
+  try {
+    const r = await chat(quoteMessages(question, sents), { maxTokens: 24, temperature: 0 }, () => {}, signal);
+    if (r.finish === 'aborted') return { text: '', stop: 'aborted', complete: false };
+    const draft = quoteBody(`${question} ${queryFor(body)}`, sents, parsePick(r.text, sents.length));
+    if (!draft) { const t = notCoveredText(kb, name); onText(t); return { text: t, stop: 'end_turn', complete: true, grounded: 'not-covered' }; }
+    const fin = finishAnswer(draft, picked, kb, name);
+    onText(fin.text);
+    return { text: fin.text, stop: 'end_turn', complete: true, grounded: 'answered' };
+  } catch (e) {
+    if (e instanceof EngineError) throw new ApiError(e.code, e.message);
+    throw e;
+  }
+}
+
 export async function streamModel(body: LocalRequest, onText: (t: string) => void, signal?: AbortSignal): Promise<StreamResult> {
   if (body.mode === 'route') {
     const plan = routeQuestion(body.question, (s) => !!getAgent(s), 3, body.previous ?? '');
@@ -137,6 +156,8 @@ export async function streamModel(body: LocalRequest, onText: (t: string) => voi
     picked = pick(kb, queryFor(body), body.mode === 'chat' ? BUDGET.knowledgeChars : BUDGET.expertKnowledgeChars);
     if (!picked) { const t = notCoveredText(kb, name); onText(t); return { text: t, stop: 'end', complete: true, grounded: 'not-covered' }; }
   }
+  // Quote mode (single-expert chat): the model only picks source sentences; the app shows them word for word.
+  if (body.mode === 'chat' && picked && ANSWER_STYLE === 'quote') return quoteAnswer(body, picked, kb, name, onText, signal);
   if (body.mode === 'review') body = { ...body, contributions: body.contributions.map((c) => ({ ...c, text: stripSources(c.text) })) };
   if (body.mode === 'synth') {
     const m = mergeSources(body.contributions);
